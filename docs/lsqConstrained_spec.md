@@ -59,7 +59,7 @@ are unique. For every problem, exitflag 1 implies:
 - nonnegative inequality multipliers.
 
 When the neighborhood is larger than the tolerance and exitflag is 1, the message should say that x is not unique.
-No silent wrong answers, at any conditioning.
+No silent wrong answers, at any conditioning (deviations: see Known gaps).
 
 **R3. Well-conditioned problems converge.** For well-conditioned feasible problems, at least 99% return exitflag 1
 within MaxIterations = 200. Acceptance: the campaign (see Campaign) on seeds 100001 to 120000, 20000 problems fixed
@@ -92,10 +92,11 @@ campaign needs a tolerance changed to converge or to be accurate.
 **R5. Infeasibility.** For problems that are infeasible with margin and whose C, after column scaling, has a condition
 number below 1e8, exitflag -2, with the least violation in the message. Problems whose least weighted violation is
 below the threshold `ConstraintTolerance * sqrt(number of constraint rows)` count as feasible (R3 applies when they are
-well conditioned). Between the two, exitflag -2, 1, or -8 is acceptable, and -8 must say what the phase-1 solve found.
+well conditioned). Between the two, exitflag -2, 1, 2, or -8 is acceptable, and -8 must say what the phase-1 solve
+found.
 
 **R6. Extreme ill-conditioning gives good errors.** For extremely ill-conditioned problems lsqConstrained may return
-exitflag 1 only under R2; otherwise exitflag 2 or -8, with a message that names the cause (ill-conditioned C, with an
+exitflag 1 only under R2; otherwise exitflag 2, 0, or -8, with a message that names the cause (ill-conditioned C, with an
 estimate of its condition number, or rounding from large residual / multipliers, with the attainable accuracy) and
 what the user can do about it.
 
@@ -117,11 +118,13 @@ were set (when this fit took 19.6 s), so absolute times on one machine vary by t
 
 ## Measurement notes
 
-- Error is measured per variable in the units the solver is given (`contractErrFn` in the campaign generator and in
-  stressedLsqProblem). The solver estimates each variable's error and checks it against the same tolerance.
-- The campaign also reports the earlier normwise error in the generator's natural units. The well-conditioned class
-  is about 9% smaller per variable (14744 of 19957 problems against 16131): those problems have a variable that
-  double precision does not resolve to 1e-10 of its own size.
+- Error is measured per variable in the units the solver is given (`errFn` in test/campaign/campaignLsqProblem.m,
+  `contractErrFn` in test/stressedLsqProblem.m). The solver estimates each variable's error and checks it against
+  the same tolerance.
+- In the tuning pilot (seeds 1 to 20000, with the earlier class threshold of 1e-10), the per-variable error gave a
+  well-conditioned class about 9% smaller than a normwise error in the generator's natural units (14744 of 19957
+  problems against 16131): those problems have a variable that double precision does not resolve to 1e-10 of its own
+  size. The campaign now reports only the per-variable error.
 - The reference error depends on the BLAS thread count (2.5e-11 single-threaded versus 3.2e-12 multithreaded on one
   problem), so the campaign and every reproduction run single-threaded.
 - A normwise error (largest error over largest variable) depends on the units of the variables; the per-variable

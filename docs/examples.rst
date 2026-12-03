@@ -5,7 +5,7 @@ Examples
 Published examples
 ------------------
 
-These example pages are generated from the MATLAB scripts in `Examples/` using MATLAB `publish`.
+These example pages are exported to HTML from the MATLAB scripts in `Examples/` (scripts/publish_examples.m).
 
 - `a01_START_HERE_example <_static/examples/a01_START_HERE_example.html>`_
 - `a02_example1D <_static/examples/a02_example1D.html>`_

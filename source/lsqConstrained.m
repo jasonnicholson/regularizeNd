@@ -50,9 +50,13 @@ function [x, resnorm, residual, exitflag, output, lambda] = lsqConstrained(C, d,
 %   :math:`|x_i - x^*_i| \leq \text{rtol}\,|x_i| + \text{atol}`, with :math:`\text{rtol} = 100 \cdot`
 %   OptimalityTolerance (1e-6 at the default) and :math:`\text{atol} = 10^{-3}\,\text{rtol}\,\max_j |x_j|`
 %
-%   (atol/rtol is the ratio of ode45's defaults). A variable within 1e-3 of the largest is held to rtol of its own
-%   size, which holds in any units of the variables; a bound on the largest error relative to the largest variable
-%   would depend on the units.
+%   (the maximum over the variables not fixed by lb == ub; atol/rtol is the ratio of ode45's defaults; rtol is at
+%   least 1e3*eps). A variable within 1e-3 of the largest is held to rtol of its own size, which holds in any units of
+%   the variables; a bound on the largest error relative to the largest variable would depend on the units. A
+%   solution far smaller than the data suggest (below about sqrt(eps) of the size of the unconstrained-like solution,
+%   when the data nearly cancel) cannot be resolved relative to its own size; it is held only in absolute terms, to
+%   about rtol*sqrt(eps) of that size. This is usually reported as exitflag 2 ("verified only in absolute terms"),
+%   but not always (see docs/lsqConstrained_spec.md, Known gaps).
 %
 %   **problem**: Struct with fields C, d, Aineq, bineq, Aeq, beq, lb, ub, x0, options (the fields of the lsqlin
 %   problem struct; options is an lsqConstrainedOptions object or []). Missing fields are treated as empty.
@@ -184,9 +188,10 @@ function [x, resnorm, residual, exitflag, output, lambda] = lsqConstrained(C, d,
 %     within a few times that of a backward-stable QR solve given the true active set.
 %   - Active constraints whose multipliers are at the rounding level of the gradient, which happens when the residual
 %     is very large compared with the solution's own terms: double precision cannot decide whether they are active,
-%     and x can be wrong by the distance to the other choice. This is the one known way to get an inaccurate
-%     exitflag 1 (measured: an error of 2e-3 on a problem whose residual was 1e12 times the solution's terms, where
-%     the reference solve itself had an error of 1.5e-5).
+%     and x can be wrong by the distance to the other choice. This is a known way to get an inaccurate exitflag 1
+%     (measured: an error of 2e-3 on a problem whose residual was 1e12 times the solution's terms, where the reference
+%     solve itself had an error of 1.5e-5). The specification (docs/lsqConstrained_spec.md, Known gaps) records
+%     another, accepted as a deviation.
 %   - The change of units between passes, and the choice among the passes' results.
 %   - The stopping rules. The solve also stops when the progress measure has not improved by 10% in 10 iterations,
 %     and at MaxIterations, both of which can end a run the theory says would converge (exitflag 2, -8, or 0).

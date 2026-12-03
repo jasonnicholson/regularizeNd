@@ -8,8 +8,8 @@ classdef lsqConstrainedOptions
   %
   %% Properties
   %   **OptimalityTolerance** (default=1e-8): Tolerance on the dual residual and the complementarity gap, relative to
-  %   the size of the solution's own terms. 100 times it (1e-6 at the default) is the relative error tolerance of each
-  %   variable for exitflag 1 (see lsqConstrained).
+  %   the size of the solution's own terms. 100 times it (1e-6 at the default; at least 1e3*eps) is the relative error
+  %   tolerance of each variable for exitflag 1 (see lsqConstrained).
   %
   %   **ConstraintTolerance** (default=1e-8): Tolerance on the violation of each constraint row, relative to
   %   1 + abs(its right-hand side).
