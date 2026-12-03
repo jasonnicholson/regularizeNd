@@ -10,27 +10,36 @@ project = 'regularizeNd'
 copyright = '2025, Jason H. Nicholson'
 author = 'Jason H. Nicholson'
 
-version = '0.1'
-release = '0.1'
+# Note the version and release numbers must follow the format
+# version = '\d+\.\d+\.\d+' 
+version = '3.2.1'
+release = '3.2.1'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
-
-import os
-import sys
 
 extensions = [
     'sphinx.ext.autodoc',
     'sphinxcontrib.matlab',
     'myst_parser',
     'sphinx.ext.mathjax',
-    'sphinx_rtd_theme',
     'sphinx.ext.napoleon',
     'sphinx.ext.autodoc'
 ]
 
-# Add MATLAB source directory so sphinxcontrib-matlabdomain can find .m files
-matlab_src_dir = os.path.abspath(os.path.join('..', 'source'))
+matlab_src_code_project_root = '../source'
+matlab_src_exclude_patterns = [
+  '+internal/' # Exclude the internal namespace
+  ]
+matlab_api_check_rules = {
+    'description': 'error',
+    'method-description': 'warning',
+    'inputs': 'error',
+    'outputs': 'error',
+    'name-value': 'error',
+    'sidecar-documented': 'error',
+    'sidecar-links': 'error',
+}
 
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
@@ -49,7 +58,7 @@ myst_enable_extensions = [
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
-html_theme = 'sphinx_rtd_theme'
+html_theme = 'furo'
 html_static_path = ['_static']
 
 
