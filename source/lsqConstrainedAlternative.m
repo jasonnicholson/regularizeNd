@@ -23,6 +23,9 @@ function x = lsqConstrainedAlternative(C,d,AInequality,bInequality)
 %   **x**: Solution, returned as a vector.
 %
 %% Description
+%   lsqConstrainedAlternative is for small to medium problems only and is kept for compatibility; for constrained
+%   fits use lsqConstrained, which handles large sparse problems and equality and bound constraints too.
+%
 %   Solves:
 %
 %   :math:`\min\limits_{x} \frac{1}{2} \lVert Cx - d \rVert_2^2` subject to :math:`Ax \leq b`
