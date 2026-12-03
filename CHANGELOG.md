@@ -1,3 +1,16 @@
+## **3.3.0**&emsp;<sub><sup>2026-12-03 ([063c8f1...31008ab](https://github.com/jasonnicholson/regularizeNd/compare/063c8f1584b0fc190aa6d9b0d7f15a2128f10b42...31008abd56e0ff2c50e5d76c3ebccbe8a1d8109e?diff=split))</sup></sub>
+
+### Documentation
+
+- Move the documentation to the furo theme and deploy it with ghp\-import ([800ff30](https://github.com/jasonnicholson/regularizeNd/commit/800ff308df5fc28f7ab15d75e550fc7a2cbe28ab))
+- Use lsqConstrained in the constraint example and add a units example ([19943c5](https://github.com/jasonnicholson/regularizeNd/commit/19943c5908a87443454db0fb4103b4e9be8d328e))
+
+### Features
+
+- Add lsqConstrained, a sparse constrained least squares solver ([1b59cc3](https://github.com/jasonnicholson/regularizeNd/commit/1b59cc32d3cb319d6cc995df71a26349008e5875))
+
+<br>
+
 ## **3.2.1**&emsp;<sub><sup>2026-04-17 ([f425791...9003bd2](https://github.com/jasonnicholson/regularizeNd/compare/f425791447686c4103abbfd05e524cc9aa15092c...9003bd2816200e3c038c8d9cd767bc3d77397daf?diff=split))</sup></sub>
 
 ### Documentation
