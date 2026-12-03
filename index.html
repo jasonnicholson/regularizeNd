@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Examples" href="examples.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>regularizeNd 3.2.1 documentation</title>
+        <title>regularizeNd 3.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="#"><div class="brand">regularizeNd 3.2.1 documentation</div></a>
+      <a href="#"><div class="brand">regularizeNd 3.3.0 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="#">
   
-  <span class="sidebar-brand-text">regularizeNd 3.2.1 documentation</span>
+  <span class="sidebar-brand-text">regularizeNd 3.3.0 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -240,6 +240,247 @@
 <p><a class="reference external" href="https://jasonhnicholson.com/pages/regularizeNd/">regularizeNd page</a></p>
 <div class="toctree-wrapper compound">
 </div>
+<section id="constrained-solvers">
+<h2>Constrained solvers<a class="headerlink" href="#constrained-solvers" title="Link to this heading">¶</a></h2>
+<p>regularizeNdMatrices returns the least squares matrices of a fit, so constraints (monotonicity, bounds, equalities)
+can be added and the constrained problem solved directly. lsqConstrained is the solver provided with regularizeNd for
+this. If you have the Optimization Toolbox, lsqlin is an industrial-grade general solver for the same problem, with
+the same argument order; lsqConstrained aims to be competitive with it on regularizeNd problems, without guarantees.
+lsqConstrainedAlternative is for small to medium problems only and is kept for compatibility.</p>
+</section>
+<section id="lsqconstrained">
+<h2>lsqConstrained<a class="headerlink" href="#lsqconstrained" title="Link to this heading">¶</a></h2>
+<dl class="mat function">
+<dt class="sig sig-object mat" id="mat-lsqConstrained.m">
+<span class="sig-name descname"><span class="pre">lsqConstrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">C</span></em>, <em class="sig-param"><span class="pre">d</span></em>, <em class="sig-param"><span class="pre">A</span></em>, <em class="sig-param"><span class="pre">b</span></em>, <em class="sig-param"><span class="pre">Aeq</span></em>, <em class="sig-param"><span class="pre">beq</span></em>, <em class="sig-param"><span class="pre">lb</span></em>, <em class="sig-param"><span class="pre">ub</span></em>, <em class="sig-param"><span class="pre">~</span></em>, <em class="sig-param"><span class="pre">options</span></em><span class="sig-paren">)</span><a class="headerlink" href="mat/name/lsqConstrained.html" title="Link to this definition">¶</a></dt>
+<dd><p>lsqConstrained solves sparse linear least squares problems with linear constraints.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrained</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span>
+<span class="n">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrained</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">Aeq</span><span class="p">,</span><span class="w"> </span><span class="n">beq</span><span class="p">)</span>
+<span class="n">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrained</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">Aeq</span><span class="p">,</span><span class="w"> </span><span class="n">beq</span><span class="p">,</span><span class="w"> </span><span class="n">lb</span><span class="p">,</span><span class="w"> </span><span class="n">ub</span><span class="p">)</span>
+<span class="n">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrained</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">Aeq</span><span class="p">,</span><span class="w"> </span><span class="n">beq</span><span class="p">,</span><span class="w"> </span><span class="n">lb</span><span class="p">,</span><span class="w"> </span><span class="n">ub</span><span class="p">,</span><span class="w"> </span><span class="n">x0</span><span class="p">)</span>
+<span class="n">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrained</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">Aeq</span><span class="p">,</span><span class="w"> </span><span class="n">beq</span><span class="p">,</span><span class="w"> </span><span class="n">lb</span><span class="p">,</span><span class="w"> </span><span class="n">ub</span><span class="p">,</span><span class="w"> </span><span class="n">x0</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">)</span>
+<span class="n">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrained</span><span class="p">(</span><span class="n">problem</span><span class="p">)</span>
+<span class="p">[</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">resnorm</span><span class="p">,</span><span class="w"> </span><span class="n">residual</span><span class="p">,</span><span class="w"> </span><span class="n">exitflag</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">lambda</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrained</span><span class="p">(</span><span class="n">___</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl>
+<dt>Inputs</dt><dd><p><strong>C</strong>: Multiplier matrix, M-by-N. Sparse is recommended for large problems.</p>
+<p><strong>d</strong>: Constant vector with M elements.</p>
+<p><strong>A</strong>, <strong>b</strong>: Linear inequality constraints <span class="math notranslate nohighlight">\(Ax \leq b\)</span>. A is Mineq-by-N. Rows with b = Inf are ignored. Pass []
+when there are none.</p>
+<p><strong>Aeq</strong>, <strong>beq</strong>: Linear equality constraints <span class="math notranslate nohighlight">\(A_{eq}x = b_{eq}\)</span>. Aeq is Meq-by-N. Pass [] when there are none.</p>
+<p><strong>lb</strong>, <strong>ub</strong>: Bounds <span class="math notranslate nohighlight">\(lb \leq x \leq ub\)</span>. Use -Inf/Inf for unbounded elements, or pass [] for no bounds.
+Elements with lb == ub are fixed and removed from the problem. A scalar is expanded to all N elements; note that
+lsqlin instead applies a scalar bound to x(1) only.</p>
+<p>All of C, d, A, b, Aeq, beq, lb, ub must be real numeric or logical; single and integer types are converted to
+double. Complex values are rejected.</p>
+<p><strong>x0</strong>: Ignored. Accepted for compatibility with lsqlin; the interior-point method picks its own starting point.</p>
+<p><strong>options</strong>: An lsqConstrainedOptions object, for example lsqConstrainedOptions(MaxIterations=500), or [] for
+the defaults. Its properties are validated when they are set:</p>
+<ul class="simple">
+<li><p>OptimalityTolerance (default=1e-8): Tolerance on the dual residual and the complementarity gap.</p></li>
+<li><p>ConstraintTolerance (default=1e-8): Tolerance on the constraint violation of each row.</p></li>
+<li><p>MaxIterations (default=200): Maximum interior-point iterations.</p></li>
+<li><p>Display (default=”off”): “off”/”none”, “final”, or “iter”. “-detailed” suffixes are accepted.</p></li>
+</ul>
+<p>Any other kind of options argument is rejected. Settings written for lsqlin carry over by name: set the
+properties with the same names.</p>
+<p>Tolerances apply to the internally scaled problem described below, so they are relative: each constraint’s violation
+is compared with 1 + abs(its right-hand side), and the dual residual and the gap with the size of the solution’s own
+terms (<code class="docutils literal notranslate"><span class="pre">C'*C*x</span></code> and <code class="docutils literal notranslate"><span class="pre">x'*C'*C*x</span></code> in scaled units), not with <code class="docutils literal notranslate"><span class="pre">C'*d</span></code> or the multipliers’ forces, which can be far
+larger and cancel at the solution. Meeting them is necessary for exitflag 1 but not sufficient: it bounds the
+residuals, not the error in x, which on an ill-conditioned problem can be far larger. Exitflag 1 also needs the
+verified, polished point described under Polishing, whose estimated error meets the error tolerance of every
+variable. That tolerance is per variable, as in ODE solvers, in the units of x as given:</p>
+<p><span class="math notranslate nohighlight">\(|x_i - x^*_i| \leq \text{rtol}\,|x_i| + \text{atol}\)</span>, with <span class="math notranslate nohighlight">\(\text{rtol} = 100 \cdot\)</span>
+OptimalityTolerance (1e-6 at the default) and <span class="math notranslate nohighlight">\(\text{atol} = 10^{-3}\,\text{rtol}\,\max_j |x_j|\)</span></p>
+<p>(atol/rtol is the ratio of ode45’s defaults). A variable within 1e-3 of the largest is held to rtol of its own
+size, which holds in any units of the variables; a bound on the largest error relative to the largest variable
+would depend on the units.</p>
+<p><strong>problem</strong>: Struct with fields C, d, Aineq, bineq, Aeq, beq, lb, ub, x0, options (the fields of the lsqlin
+problem struct; options is an lsqConstrainedOptions object or []). Missing fields are treated as empty.</p>
+</dd>
+<dt>Outputs</dt><dd><p><strong>x</strong>: Solution, N-by-1. On exitflag -2, x is NaN when the infeasibility is evident from the data alone (for
+example lb &gt; ub or an all-zero row with a negative right-hand side); otherwise it is the best iterate of the
+solve.</p>
+<p><strong>resnorm</strong>: Squared 2-norm of the residual, <span class="math notranslate nohighlight">\(\lVert Cx - d \rVert_2^2\)</span>.</p>
+<p><strong>residual</strong>: <span class="math notranslate nohighlight">\(Cx - d\)</span>.</p>
+<p><strong>exitflag</strong>:</p>
+<ul class="simple">
+<li><p>1: Converged, and x verified: x is an exact optimality point of its active set (feasible, nonnegative
+multipliers), and its estimated error meets the error tolerance of every variable (see options). When <code class="docutils literal notranslate"><span class="pre">C'*C</span></code> is
+singular on the directions the active constraints leave free, x is one of the minimizers; the message says so
+when the singularity shows in the error estimate (a column of zeros in C, for example, does not show).</p></li>
+<li><p>2: The tolerances were met, or the iterations stopped at the limit of numerical precision with the
+constraints satisfied, but x could not be verified to that accuracy. x is the most accurate point found. The
+message gives the error estimate, when there is one, and the cause: C ill-conditioned on the free directions
+(with a condition estimate), rounding from a residual or multipliers far larger than the solution’s own terms,
+an active set that could not be identified, or a solution so small that it was verified only in absolute terms.
+Exitflag 2 is positive, but only exitflag 1 means verified: test exitflag == 1, not exitflag &gt; 0.</p></li>
+<li><p>0: Maximum iterations reached.</p></li>
+<li><p>-2: Problem is infeasible (see Infeasibility below).</p></li>
+<li><p>-8: Stopped without converging: numerical failure, or no further progress. The message gives the measures
+reached and, where known, the reason (rounding, or what the phase-1 problem found about feasibility).</p></li>
+</ul>
+<p><strong>output</strong>: Struct with fields iterations, constrviolation (in the original units), firstorderopt,
+algorithm, safeguardSteps (the number of iterations that used the safeguarded step instead of Mehrotra’s), and
+message (char).</p>
+<p><strong>lambda</strong>: Lagrange multipliers in a struct with fields ineqlin, eqlin, lower, and upper, using the same sign
+convention as lsqlin: <span class="math notranslate nohighlight">\(C^T(Cx-d) + A^T\lambda_{ineqlin} + A_{eq}^T\lambda_{eqlin} - \lambda_{lower} +
+\lambda_{upper} = 0\)</span>. For a fixed variable (lb == ub) only lower - upper is unique; it is split so both are
+nonnegative (lsqlin may instead return a signed value in either field).</p>
+</dd>
+<dt>Description</dt><dd><p>Solves:</p>
+<p><span class="math notranslate nohighlight">\(\min\limits_{x} \frac{1}{2} \lVert Cx - d \rVert_2^2\)</span> subject to <span class="math notranslate nohighlight">\(Ax \leq b\)</span>, <span class="math notranslate nohighlight">\(A_{eq}x = b_{eq}\)</span>,
+<span class="math notranslate nohighlight">\(lb \leq x \leq ub\)</span></p>
+<p>lsqConstrained is the constrained solver provided with regularizeNd. If you have the Optimization Toolbox, lsqlin
+is an industrial-grade general solver for the same problem; lsqConstrained aims to be competitive with it on
+regularizeNd problems, without guarantees. Its argument order and outputs match lsqlin, so most lsqlin calls port
+directly; the differences are the options (an lsqConstrainedOptions object), scalar bounds (above), and the
+char/struct details of output. It is designed for the matrices produced by regularizeNdMatrices and
+monotonicConstraint.</p>
+<p><strong>Scaling.</strong> The problem is solved in scaled units: each column of C is scaled to unit 2-norm (columns of zeros
+are left alone), the data are divided by <span class="math notranslate nohighlight">\(\tau = \lVert \tilde{C}^T d \rVert_\infty\)</span>, and every constraint
+row is scaled to unit 2-norm. The scaled problem is the same for any rescaling of C, d, the rows of A and Aeq, or
+the individual variables, so the iterations do not depend on those choices. The accuracy of x is still checked
+in the units of x as given (see options).</p>
+<p><strong>Units.</strong> Because of that scaling, the interior-point iterates do not depend on the units of the variables. The
+accuracy test of exitflag 1 does, for small variables, so the exitflag (1 or 2) and the number of iterations can
+change with the units. Units change what the accuracy of exitflag 1 means for small variables: a variable within
+1e-3 of the largest is held to <code class="docutils literal notranslate"><span class="pre">100*OptimalityTolerance</span></code> of its own size in any units, but a smaller one only to
+1e-3 of that times the largest variable, and “largest” compares numbers in different units when the variables
+have different units. With x = [speed in rpm (about 10000); angle in rad (about 0.1)], the angle is held only to
+1e-5 rad, 1e-4 of its own size. When the variables have different units, rescale them to comparable magnitudes
+before calling (Examples/a08_example_lsqConstrained_units.m shows how). regularizeNd’s grid values share units
+and need nothing. Constraint rows behave alike: a row whose right-hand side is far below 1 in its units
+effectively has an absolute tolerance, since violations are compared with 1 + abs(rhs).</p>
+<p>The iterations also run in units where the solution has size of order one, so that the “1 +” in the tolerances and
+the loosening of the constraints (see Algorithm) are small compared with it. The size is first estimated from the
+unconstrained-like starting point. That estimate is far too large when C is ill-conditioned or the constraints
+hold the solution far from the unconstrained minimizer (by 1e5 to 1e9 in the tests, where it gave errors of 200
+times the solution). So a pass that meets the tolerances with x below 1e-3 of the estimate, unverified, ends
+there; a pass that ends unverified with x below half of it, or verified but only in absolute terms (x below
+sqrt(eps) of it), is followed by another pass in the units of the x found, restarted from that x with fresh
+slacks and with multipliers of the size of the gradient they must balance. At most five passes run, within
+MaxIterations in total; the best result is returned (exitflag 1 over 2 over 0 over -8, the later pass on ties).</p>
+<p><strong>Algorithm.</strong> An infeasible-start primal-dual path-following interior-point method. Each iteration factors one
+sparse symmetric matrix with the sparsity of <span class="math notranslate nohighlight">\(C^TC + A^TA\)</span>: a Cholesky factorization without equality
+constraints, an LDL factorization of the regularized KKT system with them. Every iterate stays in the neighborhood</p>
+<p><span class="math notranslate nohighlight">\(\mathcal{N}(\gamma,\beta) = \{ s, z &gt; 0,\; s_i z_i \geq \gamma\mu,\; \lVert r \rVert \leq \beta
+(\lVert r_0 \rVert / \mu_0)\, \mu \}\)</span>, with <span class="math notranslate nohighlight">\(\beta = 100\)</span> and <span class="math notranslate nohighlight">\(\gamma \leq 10^{-3}\)</span>,</p>
+<p>applied separately to the dual, inequality, and equality residuals r, and every step satisfies the sufficient
+decrease condition <span class="math notranslate nohighlight">\(\mu(\alpha) \leq (1 - 0.01\alpha)\mu\)</span>. Mehrotra’s predictor-corrector direction is used
+when it satisfies these conditions with a step of at least 0.1. Otherwise a safeguarded Newton step with centering
+<span class="math notranslate nohighlight">\(\sigma \in [0.05, 0.5]\)</span> is taken, with the longest step (by backtracking) that satisfies them.
+output.safeguardSteps counts these.</p>
+<p>The inequalities are loosened by half the ConstraintTolerance (at most 5e-7, relative to 1 + abs(h)) during the
+iterations, so that constraint sets with no strict interior (an equality also written as two inequalities, a
+slab narrower than the tolerance) have one; the loosened rows are met to within the rest of the tolerance.</p>
+<p><strong>Polishing.</strong> Every iterate that meets the tolerances is polished. A guessed active set (rows with
+<span class="math notranslate nohighlight">\(z_i &gt; s_i\)</span>, then two other splits) is held as equalities and the equality-constrained problem is solved for
+the change from the iterate, which picks the nearest solution and multipliers where they are not unique
+(singular <code class="docutils literal notranslate"><span class="pre">C'*C</span></code>, duplicated or dependent rows). Rows that the result violates beyond rounding are added and rows
+with negative multipliers dropped, up to ten rounds; a row whose multiplier is negative only at the rounding level
+is kept if releasing it moves x by less than the accuracy target (a degenerate row). The solve uses <code class="docutils literal notranslate"><span class="pre">C'*C</span></code>, which
+loses the directions where C is small compared with its largest singular value, so the result is refined against
+C itself (the corrected seminormal equations of Bjorck: the residual <span class="math notranslate nohighlight">\(C^T(Cx - d)\)</span> from C, corrected with
+the <code class="docutils literal notranslate"><span class="pre">C'*C</span></code> factorization). The error estimate of each variable is the larger of what the refinement’s corrections
+leave and ten times the effect of perturbations of the size of the rounding in its residuals (eps times the
+2-norm of the products each entry sums, the largest response over three pseudo-random sign patterns),
+propagated through the same factorization. A polished point that is feasible, has nonnegative multipliers, and
+meets the error tolerance of every variable gives exitflag 1; complementarity is then exact and the multipliers
+of inactive constraints are exactly zero. Problems with only equality constraints are solved once and refined the
+same way. Exact duplicate constraint rows are
+removed before the solve and get zero multipliers.</p>
+<p><strong>Convergence guarantee.</strong> In exact arithmetic, if the problem is feasible then <span class="math notranslate nohighlight">\(\mu_k \to 0\)</span> at least
+linearly and the residuals go to zero at the same rate, so every tolerance is reached in finitely many iterations.
+The argument: a feasible problem always has a solution (its objective is a convex quadratic bounded below on a
+nonempty polyhedron), and its optimality conditions form a monotone linear complementarity problem. For such
+problems, the safeguarded step stays in the neighborhood for every step length up to a positive constant that
+depends on the problem, the starting point, and the parameters above, so every iteration reduces <span class="math notranslate nohighlight">\(\mu\)</span> by a
+fixed factor. Accepted Mehrotra steps reduce it by at least the factor 0.999. See S. J. Wright, Primal-Dual
+Interior-Point Methods, SIAM, 1997 (the infeasible path-following algorithm and its extension to monotone LCPs and
+convex QP), and Y. Zhang, SIAM J. Optim. 4 (1994), on infeasible methods for horizontal LCPs.</p>
+<p>Not covered by the guarantee:</p>
+<ul class="simple">
+<li><p>Floating-point error, and the small regularization and iterative refinement in the linear solves. A residual
+that already meets its tolerance never blocks a step, which absorbs this error. The accuracy of x is what the
+polishing estimate certifies (exitflag 1) or reports (exitflag 2); with refinement against C it is typically
+within a few times that of a backward-stable QR solve given the true active set.</p></li>
+<li><p>Active constraints whose multipliers are at the rounding level of the gradient, which happens when the residual
+is very large compared with the solution’s own terms: double precision cannot decide whether they are active,
+and x can be wrong by the distance to the other choice. This is the one known way to get an inaccurate
+exitflag 1 (measured: an error of 2e-3 on a problem whose residual was 1e12 times the solution’s terms, where
+the reference solve itself had an error of 1.5e-5).</p></li>
+<li><p>The change of units between passes, and the choice among the passes’ results.</p></li>
+<li><p>The stopping rules. The solve also stops when the progress measure has not improved by 10% in 10 iterations,
+and at MaxIterations, both of which can end a run the theory says would converge (exitflag 2, -8, or 0).</p></li>
+<li><p>When the safeguarded step itself fails to find a step (only possible through rounding), a shorter Mehrotra
+step is taken if one exists.</p></li>
+<li><p>The iteration count. The polynomial bounds in the references need a specific starting point that this code does
+not use; the guarantee here is linear convergence with a problem-dependent rate.</p></li>
+</ul>
+<p><strong>Infeasibility.</strong> When the constraints cannot be satisfied, lsqConstrained solves a phase-1 problem that minimizes
+the 2-norm of the constraint violations, each divided by 1 + abs(its right-hand side) (in the scaled units). That
+problem is always feasible, so the guarantee above applies to it. By weak duality, its objective minus its
+duality gap is a lower bound on its optimum. Near the tolerance the optimum is tiny (an infeasibility of 1e-6
+has an optimum near 1e-12) and smaller than the gap left at the default tolerance, so phase 1 is solved again,
+up to three more times, with a gap tolerance 1000 times below its objective. Exitflag -2 is returned only when
+the bound exceeds
+<span class="math notranslate nohighlight">\(\text{tol} \cdot \sqrt{M_{ineq} + M_{eq} + N_{bounds}}\)</span>. A point satisfying every row to within
+ConstraintTolerance would stay below it, so this proves, up to the dual residual of the phase-1 solve, that no
+such point exists. Weighting each row by its own tolerance means one row with a huge right-hand side cannot
+hide the infeasibility of the others. With only equality constraints, the least-squares violation from
+lsqminnorm is used instead. On exitflag -2, lambda holds the multipliers of the main solve’s best iterate, not
+a certificate. When phase 1 cannot decide, the exitflag -8 message says what it found: a point within the
+tolerance (so the problem is feasible and the main solve failed), or a violation above it that it could not
+prove.</p>
+</dd>
+<dt>Example</dt><dd><div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">Cfidelity</span><span class="p">,</span><span class="w"> </span><span class="n">Lreg</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">regularizeNdMatrices</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">xGrid</span><span class="p">,</span><span class="w"> </span><span class="n">smoothness</span><span class="p">);</span>
+<span class="n">C</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">vertcat</span><span class="p">(</span><span class="n">Cfidelity</span><span class="p">,</span><span class="w"> </span><span class="n">Lreg</span><span class="p">{:});</span>
+<span class="n">d</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="nb">zeros</span><span class="p">(</span><span class="nb">size</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">numel</span><span class="p">(</span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)];</span>
+<span class="p">[</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">monotonicConstraint</span><span class="p">(</span><span class="n">xGrid</span><span class="p">);</span>
+<span class="n">yGrid</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrained</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">Inf</span><span class="p">);</span><span class="w">   </span><span class="c">% monotonic and nonnegative</span>
+</pre></div>
+</div>
+</dd>
+<dt>See Also</dt><dd><p>lsqConstrainedOptions, lsqlin, lsqConstrainedAlternative, regularizeNdMatrices, monotonicConstraint</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="lsqconstrainedoptions">
+<h2>lsqConstrainedOptions<a class="headerlink" href="#lsqconstrainedoptions" title="Link to this heading">¶</a></h2>
+<dl class="mat class">
+<dt class="sig sig-object mat" id="mat-lsqConstrainedOptions.m">
+<span class="property"><span class="pre">class</span> </span><span class="sig-name descname"><span class="pre">lsqConstrainedOptions</span></span><a class="headerlink" href="mat/name/lsqConstrainedOptions.html" title="Link to this definition">¶</a></dt>
+<dd><p>lsqConstrainedOptions holds the options of lsqConstrained, each validated when it is set</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">options</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrainedOptions</span><span class="p">()</span>
+<span class="n">options</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrainedOptions</span><span class="p">(</span><span class="n">OptimalityTolerance</span><span class="p">=</span><span class="mf">1e-10</span><span class="p">,</span><span class="w"> </span><span class="n">Display</span><span class="p">=</span><span class="s">"iter"</span><span class="p">)</span>
+<span class="n">options</span><span class="p">.</span><span class="n">MaxIterations</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">500</span><span class="p">;</span>
+<span class="n">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">lsqConstrained</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">Aeq</span><span class="p">,</span><span class="w"> </span><span class="n">beq</span><span class="p">,</span><span class="w"> </span><span class="n">lb</span><span class="p">,</span><span class="w"> </span><span class="n">ub</span><span class="p">,</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="n">options</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl>
+<dt>Properties</dt><dd><p><strong>OptimalityTolerance</strong> (default=1e-8): Tolerance on the dual residual and the complementarity gap, relative to
+the size of the solution’s own terms. 100 times it (1e-6 at the default) is the relative error tolerance of each
+variable for exitflag 1 (see lsqConstrained).</p>
+<p><strong>ConstraintTolerance</strong> (default=1e-8): Tolerance on the violation of each constraint row, relative to
+1 + abs(its right-hand side).</p>
+<p><strong>MaxIterations</strong> (default=200): Maximum interior-point iterations, a nonnegative integer.</p>
+<p><strong>Display</strong> (default=”off”): “off”, “final”, or “iter”. “none” is accepted for “off”, and a “-detailed” suffix
+is accepted and ignored.</p>
+</dd>
+</dl>
+<p>Settings written for lsqlin carry over by name: set the properties with the same names.</p>
+<dl class="simple">
+<dt>See Also</dt><dd><p>lsqConstrained</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="lsqconstrainedalternative">
 <h2>lsqConstrainedAlternative<a class="headerlink" href="#lsqconstrainedalternative" title="Link to this heading">¶</a></h2>
 <dl class="mat function">
@@ -263,7 +504,9 @@ is Mineq-by-N.</p>
 </dd>
 <dt>Outputs</dt><dd><p><strong>x</strong>: Solution, returned as a vector.</p>
 </dd>
-<dt>Description</dt><dd><p>Solves:</p>
+<dt>Description</dt><dd><p>lsqConstrainedAlternative is for small to medium problems only and is kept for compatibility; for constrained
+fits use lsqConstrained, which handles large sparse problems and equality and bound constraints too.</p>
+<p>Solves:</p>
 <p><span class="math notranslate nohighlight">\(\min\limits_{x} \frac{1}{2} \lVert Cx - d \rVert_2^2\)</span> subject to <span class="math notranslate nohighlight">\(Ax \leq b\)</span></p>
 <p>lsqConstrainedAlternative reformulates a linear optimization problem with inequality constraint to a minimal distance
 problem and uses lsqnonneg to solve the problem. Minimal distance problem looks like this:</p>
@@ -723,6 +966,12 @@ sensitive. Passing an empty argument doesn’t work.</p></li>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Documentation</a><ul>
+<li><a class="reference internal" href="#constrained-solvers">Constrained solvers</a></li>
+<li><a class="reference internal" href="#lsqconstrained">lsqConstrained</a></li>
+<li><a class="reference internal" href="#lsqconstrainedoptions">lsqConstrainedOptions</a><ul>
+<li><a class="reference internal" href="#mat-lsqConstrainedOptions.m"><code class="docutils literal notranslate"><span class="pre">lsqConstrainedOptions</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#lsqconstrainedalternative">lsqConstrainedAlternative</a></li>
 <li><a class="reference internal" href="#monotonicconstraint">monotonicConstraint</a></li>
 <li><a class="reference internal" href="#regularizend">regularizeNd</a></li>
@@ -738,7 +987,7 @@ sensitive. Passing an empty argument doesn’t work.</p></li>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=eb155f5e"></script>
+</div><script src="_static/documentation_options.js?v=3eb8911e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
