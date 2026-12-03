@@ -74,6 +74,20 @@
                 </Category>
             </Info>
         </File>
+        <File Location="lsqConstrained.m">
+            <Info>
+                <Category UUID="FileClassCategory">
+                    <Label UUID="design"/>
+                </Category>
+            </Info>
+        </File>
+        <File Location="lsqConstrainedOptions.m">
+            <Info>
+                <Category UUID="FileClassCategory">
+                    <Label UUID="design"/>
+                </Category>
+            </Info>
+        </File>
         <File Location="monotonicConstraint.m">
             <Info>
                 <Category UUID="FileClassCategory">
@@ -235,6 +249,13 @@
                 </Info>
             </File>
             <File Location="a07_iterative_solver_data.mat">
+                <Info>
+                    <Category UUID="FileClassCategory">
+                        <Label UUID="design"/>
+                    </Category>
+                </Info>
+            </File>
+            <File Location="a08_example_lsqConstrained_units.m">
                 <Info>
                     <Category UUID="FileClassCategory">
                         <Label UUID="design"/>

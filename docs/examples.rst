@@ -14,6 +14,7 @@ These example pages are generated from the MATLAB scripts in `Examples/` using M
 - `a05_example_4D_input <_static/examples/a05_example_4D_input.html>`_
 - `a06_constraint_and_mapping_example <_static/examples/a06_constraint_and_mapping_example.html>`_
 - `a07_exampleIterativeSolver <_static/examples/a07_exampleIterativeSolver.html>`_
+- `a08_example_lsqConstrained_units <_static/examples/a08_example_lsqConstrained_units.html>`_
 - `demo_from_gridfit <_static/examples/From_gridfit/demo_from_gridfit.html>`_
 - `coarse_vs_fine_grids <_static/examples/From_RegularizeData3D/coarse_vs_fine_grids.html>`_
 - `cubic_vs_linear <_static/examples/From_RegularizeData3D/cubic_vs_linear.html>`_
