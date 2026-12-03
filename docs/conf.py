@@ -42,7 +42,7 @@ matlab_api_check_rules = {
 }
 
 templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'lsqConstrained_spec.md']  # a development spec, not user docs
 
 source_suffix = {
     '.rst': 'restructuredtext',
