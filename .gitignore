@@ -5,3 +5,4 @@ docs/_build
 build/
 **/__pycache__/**
 data/external/**
+supporting_information
