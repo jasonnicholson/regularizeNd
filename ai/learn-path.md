@@ -265,6 +265,7 @@ Back every claim in the following list with a small experiment, then turn the re
 | Date | Stage | Done / gaps found | Next |
 |---|---|---|---|
 | 2026-12-05 | A1 (partial, voice only) | Solid: vec / column-major; linear-index strides in 2D and 3D; size of A⊗B. Built (I⊗A)vec X = vec(AX), (B⊗I)vec X = vec(XBᵀ) and so (B⊗A)vec X = vec(AXBᵀ) verbally, but not yet independently. Gaps below. | Finish A1 at the desk: re-derive the identities on paper, then mixed-product rule, Kronecker sum, mode-k products. |
+| 2026-12-05 | A1 (partial, desk, notebook) | Derived on paper: (I⊗A)vec X = vec(AX); (B⊗I)vec X = vec(XBᵀ); (B⊗I)(I⊗A) = (I⊗A)(B⊗I) = B⊗A, hence (B⊗A)vec X = vec(AXBᵀ). Gaps: B vs Bᵀ index slip; explanation of why axis operators commute. | Review identities 1–2 and the "which axis" picture; then Exercise 4 (mixed-product rule + MATLAB check). |
 
 ### Session notes, 2026-12-05 (A1, voice, on a walk)
 
@@ -295,5 +296,38 @@ Back every claim in the following list with a small experiment, then turn the re
 - Kronecker identities are hard by ear; derive them on paper first, use voice for review and recall.
 
 **Next time:** at the desk, finish the identity above on paper, then mixed-product rule → Kronecker sum and its eigenstructure → why axis 1 is the rightmost factor → mode-k products.
+
+### Session notes, 2026-12-05 (A1, at the desk with a notebook)
+
+Fixed sizes all session: A 3×3, B 2×2, X 3×2 (columns x₁, x₂).
+
+**Shown understanding (derived on paper, unaided except for prompts)**
+- Identity 1: `(I ⊗ A)·vec(X) = vec(A·X)`. Wrote `I₂⊗A` as block-diagonal, got `[A x₁; A x₂] = vec([A x₁, A x₂]) = vec(AX)` (needed a nudge for the last step).
+- The identity's size = the number of columns of X (3×5 X → I₅, five copies of A).
+- Identity 2: `(B ⊗ I)·vec(X) = vec(X·Bᵀ)`. Block form and block product correct; named `XBᵀ` correctly.
+- Column 1 of B is `[b₁₁; b₂₁]`, column 1 of Bᵀ is `[b₁₁; b₁₂]`; `X·(col 1 of Bᵀ)` matches, `X·(col 1 of B)` does not.
+- Combined: `(B⊗I)(I⊗A)vec(X) = vec(A X Bᵀ)`.
+- Multiplied the block matrices both ways and found `(B⊗I)(I⊗A) = (I⊗A)(B⊗I) = B⊗A` (learner's "identity 3"; not anticipated).
+
+**Gaps and slips, ranked**
+1. (A1) B vs Bᵀ still blurs. Named `XBᵀ` correctly but "checked" it with `b₁₁x₁ + b₂₁x₂`, which is the X·B column and contradicts their own correct Step 2. Fixed by computing column 1 of B and of Bᵀ explicitly. Recurring slip from the walk.
+2. (A1) Why the two orders commute: said one "operates down the columns" and the other "across the rows". Wrong: both products are the same matrix. Correct reason: `I⊗A` mixes only over i (axis 1), `B⊗I` only over j (axis 2); different axes, so they commute (associativity: (AX)Bᵀ = A(XBᵀ)).
+3. (A1) Pushed back on the phrase "works down the columns" as vague. Restated precisely: `I⊗A` replaces each column x_j by A x_j; entries within a column mix, columns never mix; A acts along axis 1. Learner has not yet confirmed this version holds up for them.
+4. (A1) Tends to stop one step short of the closed form (left `vec([A x₁, A x₂])` unsimplified).
+
+**The picture being built (for the rule + picture sheet)**
+- Right `kron` factor → acts along axis 1 (mixes the row index i, each column separately).
+- Left `kron` factor → acts along axis 2 (mixes whole columns, row index untouched), and appears transposed: `X·Bᵀ`.
+- Operators on different axes commute.
+
+**Not done (Exercise 4, as set)**
+- Step 1: derive identity 3 in one line each way from the mixed-product rule `(P⊗Q)(R⊗S) = PR ⊗ QS`.
+- Step 2 (MATLAB, A1 Do-item 1): X 3×4. (a) predict sizes of A, B, `kron(B,A)`; (b) check `kron(B,A)*X(:)` vs `reshape(A*X*B.',[],1)`; (c) try `kron(A,B)` and explain.
+
+**Teaching notes**
+- Desk format works well: one small exercise per turn, fixed sizes, learner writes answers in markdown.
+- Ask for the closed form explicitly; ask the learner to restate the "why" in their own words, since that's where errors show.
+
+**Next time (learner's request):** start with a review of identities 1 and 2 and the "which factor acts on which axis" picture, learner reproducing them unaided. Then Exercise 4, then Kronecker sum and its eigenstructure → why axis 1 is the rightmost factor in N-D → mode-k products. `ai/fdm-walkthrough.md` not started yet; begin it once A1 is closed.
 
 Citations are given from memory. Check volume and page details before quoting them anywhere public.

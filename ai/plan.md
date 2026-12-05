@@ -6,7 +6,7 @@ This is a living plan, worked through over several sessions on different days. E
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0a. **Gate:** FDM learning (Part A) and exam | not started | Teaching follows `ai/learn-path.md` Part A; the exam follows `ai/exam-protocol.md`. **Nothing below starts until this phase is passed.** |
+| 0a. **Gate:** FDM learning (Part A) and exam | in progress (A1) | Teaching follows `ai/learn-path.md` Part A; the exam follows `ai/exam-protocol.md`. **Nothing below starts until this phase is passed.** |
 | 0b. Benchmark harness | not started | Built from the scripts in `ai/probes/` |
 | 1. C1 exact direct solver | not started | |
 | 2. PCG + FDM preconditioner (C2, C4) | not started | |
