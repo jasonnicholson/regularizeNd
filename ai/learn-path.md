@@ -1,219 +1,262 @@
 # Learning path: the Fast Diagonalization Method (FDM)
 
-This is a starting brief for separate learning sessions. It is not part of `ai/plan.md`, though Phase 0a of the plan (`ai/fdm-walkthrough.md`) covers the regularizeNd-specific slice and can be done at the same time as Stages 1–3.
+This file is the single curriculum for learning FDM. It has two parts:
 
-**How to use this file in a session:**
-- Pick the next stage that isn't done.
-- Do the exercises in MATLAB. Keep scratch work in `ai/learn/` if it's worth keeping.
-- Answer the self-check questions out loud, or in writing, *before* looking anything up. The questions you can't answer are the knowledge gaps; note them in the log at the bottom.
-- A stage is done when its exit criterion holds. You don't need to finish the reading.
+- **Part A is the gate.** It *is* Phase 0a of `ai/plan.md`. Part A ends with an exam given by a separate testing agent (`ai/exam-protocol.md`). Nothing in the plan after Phase 0a starts until that exam is passed.
+- **Part B comes after the gate.** It runs alongside the implementation phases. Each Part B stage is tied to the plan phase it supports.
 
-The stages follow your list:
-1. Math notation
-2. The technique
-3. Finding knowledge gaps (a diagnostic stage; every stage also has self-checks)
-4. Apply the technique
-5. Deep understanding
-6. Deep application
-7. Limitations
-8. Extensions
+## Roles
+
+- **Learner:** the user.
+- **Teaching agent.** Its job is to teach FDM well enough that the learner passes the exam, and to do that by building understanding, not by coaching to the test. In practice it:
+  - works through Part A in order;
+  - writes `ai/fdm-walkthrough.md` as it goes (see below);
+  - uses the self-checks and the Stage A3 gap inventory to find weaknesses, and re-teaches them;
+  - decides when to recommend the exam: when the learner meets every Part A exit criterion without notes;
+  - never sees or writes exam questions;
+  - updates the log at the bottom of this file at the end of each session.
+- **Testing agent:** runs in a fresh session with no teaching context. It follows `ai/exam-protocol.md`. It is tough but fair, and it tests only the competencies published in that file.
+
+## Teaching artifact: `ai/fdm-walkthrough.md`
+
+The teaching agent writes this during Part A as the learner's reference. It has one section per Part A stage. Every identity in it has a small MATLAB check in `ai/probes/walkthrough/` that passes. This replaces the separate walkthrough that was listed in the plan before round 3.
+
+## How a learning session runs
+
+1. Read the log at the bottom of this file and pick the next stage.
+2. The learner answers the self-check questions **before** looking anything up. The ones they can't answer are gaps; write them in the log.
+3. Do the exercises in MATLAB. Scratch work goes in `ai/learn/`.
+4. A stage is done when its exit criterion holds without notes. The reading list is support, not a requirement.
 
 ---
 
-## Stage 1: Math notation
+# Part A: before implementation (the gate)
+
+## Stage A1: Math notation
 
 **Goal:** read and write Kronecker and tensor notation fluently, and turn it into MATLAB without index mistakes.
 
 **Topics**
-- `vec(X)` and MATLAB's `X(:)`: column-major order, so the first index varies fastest.
-- The Kronecker product `A ⊗ B` (`kron(A,B)`).
-  - The mixed-product rule: `(A⊗B)(C⊗D) = AC ⊗ BD`.
-  - Transposes and inverses: `(A⊗B)ᵀ = Aᵀ⊗Bᵀ`, `(A⊗B)⁻¹ = A⁻¹⊗B⁻¹`.
-  - The workhorse identity: `(B ⊗ A)·vec(X) = vec(A X Bᵀ)`.
+- `vec(X)` and MATLAB's `X(:)`: column-major order, so the first index varies fastest. ndgrid layout and linear indexing, mapped onto `subscript2index` in `source/regularizeNdMatrices.m`.
+- The Kronecker product `A ⊗ B` (`kron`):
+  - the mixed-product rule `(A⊗B)(C⊗D) = AC ⊗ BD`;
+  - transposes and inverses;
+  - the workhorse identity `(B ⊗ A)·vec(X) = vec(A X Bᵀ)`.
+- Why the axis-1 factor is the **rightmost** Kronecker factor for ndgrid arrays. For example, "R_1 along axis 1" in 2D is `kron(I_{n2}, R_1)`.
 - The Kronecker sum `A ⊕ B = A ⊗ I + I ⊗ B`.
-- Tensors (N-D arrays):
+- Tensors:
   - mode-k unfolding;
-  - the mode-k product `X ×_k M`, i.e. apply M along axis k;
-  - the notation `X ×_1 M_1 ×_2 M_2 ⋯ ×_d M_d`.
-- Eigen-decompositions of symmetric matrices: `A = V Λ Vᵀ` with `VᵀV = I`.
+  - the mode-k product `X ×_k M` (apply M along axis k);
+  - chains of the form `X ×_1 M_1 ⋯ ×_d M_d`.
+- Symmetric eigen-decomposition: `A = V Λ Vᵀ` with `VᵀV = I`.
 
 **Read**
-- Van Loan, *The ubiquitous Kronecker product*, J. Comput. Appl. Math. 123 (2000). Short, and exactly this material.
-- Kolda & Bader, *Tensor decompositions and applications*, SIAM Review 51(3) (2009), §2 only. It covers notation, unfolding and mode-k products.
+- Van Loan, *The ubiquitous Kronecker product*, J. Comput. Appl. Math. 123 (2000).
+- Kolda & Bader, *Tensor decompositions and applications*, SIAM Review 51(3) (2009), §2.
 
 **Do**
-1. For a random 3×4 `X`, `A` (3×3) and `B` (4×4), verify `kron(B,A)*X(:) == reshape(A*X*B.',[],1)`. Then write down why the left factor is `B`.
-2. Write `modeProduct(X, M, k)` for an N-D array, using `permute`/`reshape`. Check it against `kron` for d = 3.
-3. For an ndgrid array of size `[n1 n2 n3]`, write the full Kronecker form of "apply `M` along axis 2". Check it numerically.
+1. Verify `kron(B,A)*X(:) == reshape(A*X*B.',[],1)` for a random 3×4 `X`. Then explain why the left factor is `B`.
+2. Write `modeProduct(X, M, k)` for N-D arrays using `permute` and `reshape`. Check it against `kron` for d = 3.
+3. Write the full Kronecker form of "apply `M` along axis 2" for an `[n1 n2 n3]` array, and check it.
 
 **Self-check**
 - In a 3D ndgrid array, which `kron` position holds the axis-1 factor, and why?
-- What is the cost of applying `kron(B,A)` to a vector directly, versus by the identity?
-- What are the eigenvalues of `A ⊕ B`, in terms of those of `A` and `B`?
+- What does it cost to apply `kron(B,A)` to a vector directly, compared with using the identity?
+- What are the eigenvalues and eigenvectors of `A ⊕ B`?
 
-**Exit:** you can write the operator for any axis in any d without testing, and get it right.
+**Exit:** for any axis and any d, you can write the operator correctly the first time.
 
----
-
-## Stage 2: The technique
+## Stage A2: The technique
 
 **Goal:** derive FDM and implement it from memory.
 
 **Topics**
-- Separable operators: `K = Σ_k (I ⊗ ⋯ ⊗ A_k ⊗ ⋯ ⊗ I)`.
-- The eigen-decomposition of a Kronecker sum: tensor-product eigenvectors and summed eigenvalues.
-- The FDM solve `(αI + K)⁻¹ r`: transform, divide, back-transform. Its cost, `O(N Σ n_k)`.
-- The generalized form `B_k⁻¹A_k`, i.e. `A_k V_k = B_k V_k Λ_k` with `V_kᵀ B_k V_k = I`. This is how FDM handles mass matrices in finite and spectral elements. It isn't needed for regularizeNd, but it is the general technique.
-- The historical framing: Lynch, Rice & Thomas called it "tensor product methods" for separable partial difference equations.
+- Separable operators: `K = Σ_k (I ⊗ ⋯ ⊗ A_k ⊗ ⋯ ⊗ I)`, with the factors in MATLAB order.
+- The eigen-decomposition of a Kronecker sum: the eigenvectors are tensor products, and the eigenvalues add.
+- The FDM solve `(αI + K)⁻¹ r`: transform, divide, then back-transform. Its cost is `O(N Σ n_k)`, and it is all dense matrix multiplication (BLAS-3).
+- The generalized form `A_k V_k = B_k V_k Λ_k` with `V_kᵀ B_k V_k = I`. This is how mass matrices are handled. It is not needed for regularizeNd, but it belongs to the technique.
+- History: Lynch, Rice & Thomas's "tensor product methods".
 
 **Read**
-- Lynch, Rice & Thomas, *Direct solution of partial difference equations by tensor product methods*, Numer. Math. 6 (1964). The original paper.
+- Lynch, Rice & Thomas, *Direct solution of partial difference equations by tensor product methods*, Numer. Math. 6 (1964).
 - Golub & Van Loan, *Matrix Computations* (4th ed.), the sections on Kronecker products and Sylvester equations.
-- Deville, Fischer & Mund, *High-Order Methods for Incompressible Fluid Flow* (2002), the FDM section. This is the modern presentation, including the generalized form.
+- Deville, Fischer & Mund, *High-Order Methods for Incompressible Fluid Flow* (2002), the FDM section.
 
 **Do**
-1. 2D Poisson with Dirichlet boundaries on a 50×60 grid: solve with sparse `\` and with FDM, using `eig` of each 1D matrix. Compare the answers and timings.
-2. Do the same in 3D. Measure how the timings of the two methods scale as n grows.
-3. Write the generalized version with a diagonal (lumped) mass matrix `B_k`.
+1. Solve 2D Poisson with Dirichlet boundaries on a 50×60 grid two ways: sparse `\` and FDM. Compare the answers and the time.
+2. Repeat in 3D, and measure how the cost of each method grows with n.
+3. Implement the generalized form with a diagonal (lumped) mass matrix.
 
 **Self-check**
-- Why does FDM need every term to be "one axis operator ⊗ identities"? What breaks if one term is `A_1 ⊗ A_2`?
-- Why is it fine for the 1D eigenvectors to be dense?
-- Where does a non-uniform grid show up in FDM? (It only changes the 1D matrices.)
+- Why must every term be "one axis operator ⊗ identities"? What breaks if one term is `A_1 ⊗ A_2`?
+- Why is it acceptable for the 1D eigenvectors to be dense?
+- Where does a non-uniform grid enter FDM?
 
 **Exit:** you can implement FDM for any d without notes and state its cost.
 
----
+## Stage A3: Knowledge-gap inventory
 
-## Stage 3: Finding knowledge gaps
+Do this once, after A2. The teaching agent can repeat it before recommending the exam.
 
-**Goal:** a short, honest inventory of what's missing before going deeper. Do this once, after Stage 2.
-
-Rate each item *solid / shaky / unknown*. Each shaky or unknown item goes in the log, together with the stage that fixes it.
+Rate each item *solid*, *shaky* or *unknown*. Log every shaky or unknown item, with the stage that fixes it.
 
 **Linear algebra**
-- Symmetric eigen-decomposition: orthogonality, and conditioning of eigenvectors when eigenvalues cluster.
-- Positive (semi)definiteness and null spaces. Why `D_kᵀD_k` is singular, and what fixes that.
-- Rank-one and rank-k updates; the Woodbury identity.
+- Symmetric eigen-decomposition, and how well-conditioned the eigenvectors are when eigenvalues cluster.
+- Positive (semi)definiteness and null spaces.
+- Rank-k updates and the Woodbury identity.
 
-**Least squares and regularization**
-- Normal equations versus QR. Condition number squaring.
-- Tikhonov regularization and the GSVD. The Whittaker smoother and P-splines.
+**Least squares**
+- Normal equations versus QR; why the normal equations square the condition number.
+- Tikhonov regularization; the Whittaker smoother.
 
 **Iterative methods**
-- CG and PCG. The convergence bound in terms of the condition number κ. What "spectral equivalence" means.
+- CG and PCG; the bound on convergence in terms of the condition number κ; spectral equivalence.
 
 **Numerics**
-- Floating-point backward error, and why it, not relative difference, is the right comparison metric.
-
-**Transforms**
-- Why the DCT/DST kinds diagonalize particular boundary conditions (Strang 1999).
+- Backward error versus relative difference.
 
 **MATLAB performance**
-- BLAS-3 versus memory-bound code; the cost of `permute`.
+- Why BLAS-3 matrix products are fast; what `permute` costs.
 
-**Exit:** the log has a ranked gap list.
+**Exit:** the log has a ranked list of gaps, and each one is assigned to a stage.
 
----
+## Stage A4: FDM applied to regularizeNd
 
-## Stage 4: Apply the technique (regularizeNd)
-
-**Goal:** apply FDM to regularizeNd's own operator by hand. This overlaps with plan Phase 0a; do whichever comes first and link the two.
-
-**Do**
-1. Build `D_k` and `R_k = D_kᵀD_k` for uniform and non-uniform grids. Find the null space of `R_k` numerically and identify it as {1, x}.
-2. Rebuild `Lreg` from `regularizeNdMatrices` in Kronecker form and check it matches exactly.
-3. Implement the C1 solve (every node observed once) and compare it with `regularizeNd(..., "\")` by backward error.
-4. Use FDM as the preconditioner in `pcg` for missing-node data. Plot the iteration count against smoothness.
-
-**Self-check**
-- Why does `AᵀA = αI` make FDM exact, while any other diagonal `AᵀA` does not?
-- What does `c_k` scale, and why does `sqrt(m/nEq_k)` appear in it?
-
-**Exit:** your C1 and PCG prototypes reproduce the numbers in `ai/plan.md` §3.
-
----
-
-## Stage 5: Deep understanding
-
-**Goal:** know *why* it works, and when it is the right tool.
+**Goal:** apply FDM by hand to regularizeNd's own operator, and connect it to the code.
 
 **Topics**
-- **Spectral analysis of `R_k`.** Compare its eigenvalues and eigenvectors with those of the Neumann Laplacian squared. Watch how the rank-2 end-slope difference moves the lowest modes; that difference is the linear-extrapolation property.
-- **Spectral equivalence as a preconditioner.** Bound the eigenvalues of `(αI + R)⁻¹(AᵀA + R)`. Explain why iterations grow as smoothness → 0: low-frequency modes in data-free regions.
-- **The Whittaker / P-spline view.**
-  - regularizeNd in 1D is a Whittaker smoother with a second-order difference penalty.
-  - In N-D it is an anisotropic tensor-product penalty: a *sum* of single-axis penalties.
-  - smoothn penalizes the *square of the summed* Laplacian, which has cross terms.
-- **Sum versus product penalties.** Sum penalties (a Kronecker sum) can be diagonalized; product penalties generally cannot.
+- `D_k`, the (n_k−2)×n_k interior-only second difference, on uniform and non-uniform grids (`secondDerivativeWeights`). `R_k = D_kᵀD_k`.
+- `Lreg{k} = c_k · (I ⊗ ⋯ ⊗ D_k ⊗ ⋯ ⊗ I)`, matched row for row against `regularizeNdMatrices`.
+- `c_k = s_k · sqrt(m/nEq_k) · (xmax_k − xmin_k)²`, and what each of its three factors is for.
+- The normal equations: `K = AᵀA + Σ_k c_k² (R_k along axis k)`.
+- The null space of `R_k` is {1, x}. That makes the null space of R multilinear, which ties back to `docs/theory_regularizer.md` and the linear-extrapolation property.
+- The fidelity classes:
+  - **C1:** `AᵀA = αI`. FDM is exact here.
+  - **C2:** `AᵀA` diagonal but not constant. Any `nearest` fit lands here.
+  - **C4:** general `AᵀA`.
+  - Classification is decided from A's weights, not from the input coordinates.
+- Why the stride reordering in `regularizeNd.m` doesn't matter for FDM.
+
+**Do**
+1. Build `D_k` and `R_k`, and find the null space numerically.
+2. Rebuild `Lreg` in Kronecker form and check that it matches exactly.
+3. Work a 2D example small enough to print (4×3 nodes), showing every matrix.
+4. Implement the C1 solve. Compare it with `regularizeNd(..., "\")` using backward error.
+
+**Self-check**
+- Why does `AᵀA = αI` make FDM exact when any other diagonal `AᵀA` does not?
+- Why is every `nearest` fit C2?
+- What would go wrong if the axis-1 factor were placed on the left?
+
+**Exit:** your C1 prototype reproduces the C1 results in `ai/plan.md` §3, and you can derive the C1 solve on paper.
+
+## Stage A5: Preconditioning, and what FDM can't do
+
+**Goal:** understand the non-exact cases and FDM's limits well enough to plan Phases 1–3.
+
+**Topics**
+- **FDM as a PCG preconditioner.**
+  - `M = αI + R`.
+  - The eigenvalues of `M⁻¹K`, roughly bounded (spectral equivalence).
+  - Why the iteration count grows as smoothness → 0, especially where data are sparse or missing.
+  - How the choice of `α` affects convergence.
+- **Why DCT was dropped.**
+  - `L_N² − R_k` has rank 2 (the end slopes).
+  - None of FFTW's 8 r2r kinds can produce the 2-D null space {1, x}.
+  - In N-D the correction grows to rank 2N/n_k.
+- **Where FDM pays off, and where it is limited.**
+  - The payoff is large in 3D+, modest in small 2D problems, and none in 1D.
+  - The dense `V_k` costs n_k² memory per axis.
+  - It requires separable penalties and a rectilinear grid.
+  - Conditioning gets worse at tiny smoothness.
+  - Results must be compared by backward error.
 
 **Read**
-- Strang, *The discrete cosine transform*, SIAM Review 41 (1999). It covers the eight DCT boundary types and why each diagonalizes its own operator; this answers the FFTW r2r question directly.
-- Eilers, *A perfect smoother*, Anal. Chem. 75 (2003). This is the Whittaker smoother, i.e. regularizeNd in 1D.
-- Garcia, *Robust smoothing of gridded data in one and higher dimensions with missing values*, CSDA 54 (2010). This is smoothn; compare its operator with regularizeNd's.
 - Saad, *Iterative Methods for Sparse Linear Systems* (2nd ed.), the PCG and preconditioning chapters.
+- Strang, *The discrete cosine transform*, SIAM Review 41 (1999), on the 8 boundary types.
 
-**Exit:** you can predict, before running, roughly how the PCG iteration count changes with smoothness and data coverage, and explain why.
+**Do**
+1. Run PCG with FDM on missing-node data. Plot the iteration count against smoothness, and against the fraction of missing nodes.
+2. Compute the eigenvalues of `M⁻¹K` for a small case, and relate them to the iteration counts.
+3. Numerically confirm `L_N² − R_k = uuᵀ + vvᵀ`.
+
+**Self-check**
+- Predict how the iteration count changes when smoothness falls by 100×. Then explain the prediction from the spectrum.
+- Why isn't a DCT preconditioner as good, even though it is cheaper to apply?
+
+**Exit:** you can predict PCG behaviour before running it, and explain each limit.
+
+## Stage A6: Understanding the plan
+
+**Goal:** be able to defend `ai/plan.md`, not just follow it.
+
+**Topics**
+- The phases and their order, and what "done" means for each one.
+- The decisions log, and the reason behind each decision: linear extrapolation is a core property; DCT dropped; ports dropped; this gate.
+- The edge cases (§5) and the parked items (§6), and why each one is parked.
+- The acceptance metrics, especially backward error.
+- The risks, and which phase deals with each.
+
+**Exit:** you can explain, without the file open, why each phase exists and what would make you change the plan.
+
+## The gate exam
+
+When the teaching agent recommends it, run the exam in a **fresh session** using `ai/exam-protocol.md`.
+- **Pass:** set Phase 0a to done in the plan, and move on to Phase 0b.
+- **Fail:** the tester's gap report goes into the log. Teaching resumes on those gaps, and the retest uses new questions.
 
 ---
 
-## Stage 6: Deep application
+# Part B: after the gate, alongside implementation
 
-**Goal:** use FDM as a building block beyond the C1 case.
+| Stage | Supports plan phase | Do before |
+|---|---|---|
+| B1 Deep understanding | Phase 2 | Start of Phase 2 |
+| B2 Deep application | Phase 2, and the parked items | During Phase 2 |
+| B3 Limitations in depth | Phase 3 | Start of Phase 3 |
+| B4 Extensions | Phase 3 (multigrid) and your larger goals | Any time |
 
-**Topics and exercises**
-- **Matrix-free operators.**
-  - Apply `K = AᵀA + R` without assembling it.
-  - Apply `R` with three-point stencils along each axis.
-- **Separable fidelity (C3).**
-  - When the data sit on their own rectilinear grid, `A = ⊗A_k`.
-  - Implement the matrix-free apply ("array arithmetic") and test PCG with FDM on it.
+## Stage B1: Deep understanding
+
+- How the spectrum of `R_k` compares with that of the Neumann Laplacian squared. How the rank-2 end-slope term moves the lowest modes.
+- The Whittaker / P-spline view: regularizeNd in 1D is a Whittaker smoother with a second-order penalty. In N-D the penalty is a **sum** of anisotropic tensor-product terms. smoothn uses the **squared** summed Laplacian instead, which brings in cross terms.
+- Sum penalties versus product penalties, and which of them can be diagonalized.
+
+**Read**
+- Eilers, *A perfect smoother*, Anal. Chem. 75 (2003).
+- Garcia, *Robust smoothing of gridded data…*, CSDA 54 (2010).
+
+## Stage B2: Deep application
+
+- A matrix-free `K = AᵀA + R`, using three-point stencils for `R`. This feeds Phase 2.
+- C3, separable fidelity with `A = ⊗A_k`: an array-arithmetic apply, plus PCG with FDM.
   - Read Eilers, Currie & Durbán, *Fast and compact smoothing on large multidimensional grids*, CSDA 50 (2006).
-- **Automatic smoothness by GCV.**
-  - In the C1 case, `trace(H) = Σ α/(α+Λ)`.
-  - Implement GCV-chosen smoothness and compare it with smoothn's.
-- **Constrained fits.** Try FDM as the preconditioner for the constrained least-squares problem in `lsqConstrained`.
-- **Cost model.** For given grid sizes, predict when FDM beats sparse Cholesky (whose fill grows like N^1.5 in 2D and N^2 in 3D with nested dissection). Confirm it with benchmarks.
+- Automatic smoothness selection by GCV in the C1 case, using `trace(H) = Σ α/(α+Λ)`.
+- FDM as a preconditioner inside `lsqConstrained`.
+- A cost model that predicts where FDM overtakes sparse Cholesky.
 
-**Exit:** a working C3 or GCV prototype, and a cost model that predicts the crossover point.
+## Stage B3: Limitations in depth
 
----
+Back every claim in the following list with a small experiment, then turn the results into a one-page "when not to use FDM" note:
+- non-separable penalties, such as mixed derivatives and rotated anisotropy;
+- spatially varying smoothness;
+- eigenvector accuracy on very non-uniform grids;
+- memory on long axes;
+- conditioning at tiny smoothness.
 
-## Stage 7: Limitations
+## Stage B4: Extensions
 
-Work out each of these and confirm it with a small experiment.
-
-- **Needs a rectilinear tensor grid and a separable operator.** Mixed-derivative penalties (`∂²/∂x∂y`), rotated anisotropy and non-tensor domains break it.
-- **Variable coefficients.** A spatially varying smoothness `s(x)` makes the operator non-separable. FDM then becomes only a preconditioner.
-- **Memory.** The dense `V_k` takes n_k² doubles per axis.
-- **Accuracy.** Eigenvectors are ill-conditioned when eigenvalues cluster. Check the backward error for very non-uniform grids.
-- **Non-identity fidelity.** Exactness is lost; convergence depends on data coverage and smoothness.
-- **Conditioning at tiny smoothness.** The spread of `c_k² μ_k` controls both accuracy and iteration counts.
-
-**Exit:** a one-page "when not to use FDM" note, with an experiment behind each claim.
-
----
-
-## Stage 8: Extensions
-
-These are open-ended. Pick the ones that serve your larger goals.
-
-- **Spectral and spectral-element methods.** Chebyshev and Legendre collocation and Galerkin methods are where FDM is used most.
-  - Haidvogel & Zang, J. Comput. Phys. 30 (1979): Chebyshev matrix diagonalization.
-  - Shen, SIAM J. Sci. Comput. 15 (1994): Legendre–Galerkin.
-  - Trefethen, *Spectral Methods in MATLAB* (2000): Chebyshev grids and differentiation matrices.
-  - Chebyshev xGrids in regularizeNd need nothing new, since FDM handles any spacing. The interesting question is whether a different penalty becomes natural on them.
-- **FDM inside multigrid and Schwarz methods.** Local FDM solves as smoothers or subdomain solvers.
-  - Lottes & Fischer, *Hybrid multigrid/Schwarz algorithms for the spectral element method*, J. Sci. Comput. 24 (2005).
-  - This is the most promising route to fixing the small-smoothness iteration growth.
-- **Fast transforms with low-rank corrections.**
-  - The FFTW r2r kinds (DCT/DST I–IV) plus a capacitance-matrix (Woodbury) correction for boundary rows that don't match.
-  - Worth knowing for one long uniform axis.
-  - Hansen, Nagy & O'Leary, *Deblurring Images* (SIAM 2006), covers boundary conditions, Kronecker-separable operators and spectral filtering in one place.
-- **Sylvester and tensor equations.**
-  - In 2D the C3 system is a generalized Sylvester equation.
-  - Look at Bartels–Stewart, and at low-rank tensor solvers for Kronecker-sum systems (exponential-sum approximations of the inverse).
-- **Kronecker-structured fidelity plus a sum penalty.** Simultaneous diagonalization, when it exists, through generalized eigenproblems.
+- **Chebyshev and Legendre spectral methods**, where FDM is used most.
+  - Haidvogel & Zang, J. Comput. Phys. 30 (1979).
+  - Shen, SIAM J. Sci. Comput. 15 (1994).
+  - Trefethen, *Spectral Methods in MATLAB* (2000).
+  - Chebyshev xGrids already work in regularizeNd. The open question is which penalty is natural on them.
+- **FDM inside multigrid and Schwarz methods.**
+  - Lottes & Fischer, J. Sci. Comput. 24 (2005).
+  - This is the leading route to Phase 3.
+- **Fast transforms with low-rank (capacitance) corrections**, for one long uniform axis.
+  - Hansen, Nagy & O'Leary, *Deblurring Images* (SIAM 2006).
+- **Sylvester and tensor equations** (Bartels–Stewart; low-rank Kronecker-sum solvers), and simultaneous diagonalization through generalized eigenproblems.
 
 ---
 
@@ -223,4 +266,4 @@ These are open-ended. Pick the ones that serve your larger goals.
 |---|---|---|---|
 | | | | |
 
-Citations are given from memory. Verify volume and page details before quoting them anywhere public.
+Citations are given from memory. Check volume and page details before quoting them anywhere public.

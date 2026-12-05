@@ -6,14 +6,18 @@ This is a living plan, worked through over several sessions on different days. E
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0a. Notation and math walkthrough | not started | Deliverable: `ai/fdm-walkthrough.md` |
+| 0a. **Gate:** FDM learning (Part A) and exam | not started | Teaching follows `ai/learn-path.md` Part A; the exam follows `ai/exam-protocol.md`. **Nothing below starts until this phase is passed.** |
 | 0b. Benchmark harness | not started | Built from the scripts in `ai/probes/` |
 | 1. C1 exact direct solver | not started | |
 | 2. PCG + FDM preconditioner (C2, C4) | not started | |
 | 3. Small-smoothness robustness and defaults | not started | |
 | 4. Docs and example | not started | |
 
-Learning FDM itself runs separately, in its own sessions, from `ai/learn-path.md`. That work is not a phase of this plan. Phase 0a is the regularizeNd-specific part of it.
+`ai/learn-path.md` is the single FDM curriculum:
+- **Part A is Phase 0a.** It ends with an exam given by a separate testing agent, and the exam is the gate.
+- **Part B runs alongside the implementation phases.** Its stage table lists which phase each stage supports.
+
+Teaching and testing happen in separate sessions.
 
 **To resume in a new session:**
 1. Read §0, §1 and §2 of this file.
@@ -33,6 +37,15 @@ Nothing in `source/` has been changed yet.
 - **Phase 0a added:** a walkthrough of the notation and the math, done with the user.
 - **FDM learning path** split out to `ai/learn-path.md`, to run in separate sessions.
 - **Probe scripts** copied from the session scratchpad to `ai/probes/` so they survive between sessions.
+
+**Round 3 (2026-12-05).** From `ai/response2.md`:
+- **Phase 0a is a hard gate.** A teaching agent teaches FDM until the learner can pass an exam. A separate testing agent, tough but fair, sets the exam; it covers FDM and understanding of this plan. Nothing after 0a starts until the exam is passed.
+- **The learning path and Phase 0a are aligned.**
+  - `ai/learn-path.md` Part A (stages A1–A6) is Phase 0a.
+  - The separate walkthrough topics were folded into those stages.
+  - `ai/fdm-walkthrough.md` is now the teaching agent's running artifact.
+  - Part B (B1–B4) is scheduled against Phases 2 and 3.
+- **`ai/exam-protocol.md` added.** It holds the competencies tested (published, so the exam is fair), the format, the grading rubric and the pass bar, and how attempts are recorded in `ai/exam/`.
 
 ## 2. The idea in one screen
 
@@ -79,22 +92,21 @@ Takeaways:
 
 ## 4. Phases
 
-### Phase 0a: notation and math walkthrough (with the user)
+### Phase 0a: the gate (FDM learning, Part A, and exam)
 
-Deliverable: `ai/fdm-walkthrough.md`, written interactively. Every identity in it is checked numerically by a small MATLAB snippet, kept in `ai/probes/walkthrough/`. The walkthrough covers:
-
-1. **Conventions.** `vec`, `z(:)`, ndgrid layout and linear indexing. Why the axis-1 factor is the rightmost Kronecker factor. Map `subscript2index` in `regularizeNdMatrices.m` onto this.
-2. **Kronecker algebra.** The definition, the mixed-product rule, `(B ⊗ A)·vec(X) = vec(A X Bᵀ)`, and the transpose and inverse rules. The *mode-k product* `X ×_k M` as the N-D generalization, which is how FDM is actually applied.
-3. **regularizeNd's matrices in this notation.**
-   - Show `Lreg{k} = c_k · (I ⊗ … ⊗ D_k ⊗ … ⊗ I)` row for row against the code.
-   - Derive `c_k` and say what each factor (s, sqrt(m/nEq), axis length²) is for.
-   - Write out `D_k` for non-uniform spacing.
-4. **Kronecker sum.** `R = ⊕_k c_k² R_k`. Why its eigenvectors are tensor products and its eigenvalues are sums. The null space of `R_k` is {1, x}, so the null space of R is multilinear; tie this to `docs/theory_regularizer.md`.
-5. **FDM derivation.** The C1 solve, the cost count, and why the stride reordering in `regularizeNd.m` stops mattering.
-6. **Why FDM fails to be exact once `AᵀA ≠ αI`, and why it is still a good preconditioner.** Spectral equivalence, in rough terms. This sets up Phase 2.
-7. **A worked 2D example** small enough to print (for example 4×3) with every matrix shown.
-
-Done when the user can derive the C1 solve on paper and every identity has a passing check.
+- **Teaching** follows `ai/learn-path.md` Part A, stages A1–A6:
+  - A1: notation;
+  - A2: the technique;
+  - A3: the gap inventory;
+  - A4: FDM applied to regularizeNd, including the worked 4×3 example and the C1 solve;
+  - A5: preconditioning and limits;
+  - A6: understanding this plan.
+- As it goes, the teaching agent writes `ai/fdm-walkthrough.md`. Each identity in it is checked by MATLAB scripts in `ai/probes/walkthrough/`.
+- **The exam** is given by a separate testing agent in a fresh session, under `ai/exam-protocol.md`. It covers the published competencies N, T, R, P, L and G.
+  - Pass bar: every competency scores at least 2/3, the total is at least 14/18, and the from-scratch FDM implementation is correct.
+  - Attempts are recorded in `ai/exam/attempt-N.md`.
+- **Done when** an attempt passes.
+- **If an attempt fails:** teaching resumes on the tester's gap report, and the retest uses new questions.
 
 ### Phase 0b: benchmark harness (no API change)
 
