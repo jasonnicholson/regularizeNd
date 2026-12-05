@@ -264,6 +264,36 @@ Back every claim in the following list with a small experiment, then turn the re
 
 | Date | Stage | Done / gaps found | Next |
 |---|---|---|---|
-| | | | |
+| 2026-12-05 | A1 (partial, voice only) | Solid: vec / column-major; linear-index strides in 2D and 3D; size of A⊗B. Built (I⊗A)vec X = vec(AX), (B⊗I)vec X = vec(XBᵀ) and so (B⊗A)vec X = vec(AXBᵀ) verbally, but not yet independently. Gaps below. | Finish A1 at the desk: re-derive the identities on paper, then mixed-product rule, Kronecker sum, mode-k products. |
+
+### Session notes, 2026-12-05 (A1, voice, on a walk)
+
+**Shown understanding**
+- `vec(X)` = `X(:)` = `reshape(X,[],1)`: stacks any array, first index fastest.
+- Linear index: `i + (j−1)·n1` in 2D; `i + (j−1)·n1 + (k−1)·n1·n2` in 3D. Strides 1, n1, n1·n2.
+- `A⊗B`: the left factor sets the block grid, each entry becomes entry × (right factor). Size (m·p)×(n·q).
+- `I⊗B` is block diagonal; B hits each column of X separately, so the identity's size = number of columns of X.
+- `B⊗I`: the identity's size = number of rows of X; B acts on the rows, giving `X Bᵀ` (a row r transformed by B is `r Bᵀ`).
+- `vec` applies to the whole product: `vec(X Bᵀ)`, not `vec(X)·Bᵀ`.
+
+**Gaps and slips, ranked**
+1. (A1) `(B⊗A)vec(X) = vec(A X Bᵀ)`: followed it step by step but could not yet state it or derive it unaided. Which factor acts on columns vs rows is not yet automatic (right factor → columns/axis 1, left factor → rows/axis 2).
+2. (A1) Swapped matrix sizes mid-derivation (thought B was 3×2 and X 3×3); led to guessing `Bᵀ X` and `X B`. Check sizes first.
+3. (A1) First instinct for `X(:)` was row order (a b c d); first stride guess used n2 instead of n1. Both self-corrected.
+4. (A1) Thought `I⊗B` was the identity; said "Kronecker delta" for Kronecker product. Corrected.
+5. (A1) Not yet covered: mixed-product rule, transposes/inverses, Kronecker sum and its eigenstructure, mode-k products, why axis 1 is the rightmost factor in N-D.
+
+**Do at the desk**
+- On paper: write out `I₂⊗A` (A 3×3) and `B⊗I₃` (B 2×2) as 6×6 block matrices, and check each against `vec(AX)` / `vec(XBᵀ)` for a 3×2 X.
+- Combine them: `(B⊗I)(I⊗A) = B⊗A` gives `vec(A X Bᵀ)`.
+- A1 Do item 1 in MATLAB: `kron(B,A)*X(:) == reshape(A*X*B.',[],1)` for a random 3×4 X.
+- Start a "rule + picture" sheet: for each identity, the formula and the picture behind it (learner's own idea).
+
+**Teaching notes for voice sessions**
+- Very small steps: at most about three pieces per turn; say one formula part at a time.
+- Use distinct, non-matching sizes in examples (e.g. A 3×3, B 2×2, X 3×2); keep letters consistent and state sizes often.
+- Kronecker identities are hard by ear; derive them on paper first, use voice for review and recall.
+
+**Next time:** at the desk, finish the identity above on paper, then mixed-product rule → Kronecker sum and its eigenstructure → why axis 1 is the rightmost factor → mode-k products.
 
 Citations are given from memory. Check volume and page details before quoting them anywhere public.
