@@ -1,177 +1,161 @@
-# Plan: Spectral (DCT / fast-diagonalization) solvers for regularizeNd
+# Plan: Fast Diagonalization Method (FDM) solver for regularizeNd
 
-Status: plan only. Nothing here is implemented in `source/`.
+This is a living plan, worked through over several sessions on different days. Each session starts from this file and does not rely on chat history.
 
-## 1. Short answer
+## 0. Status and how to resume
 
-- **FFT is the wrong transform.** It assumes periodic boundaries.
-- **DCT-II is close, but it does not solve regularizeNd's problem exactly.** It diagonalizes the operator smoothn uses (squared Neumann Laplacian), and that operator differs from regularizeNd's.
-  - In 1D the difference is exactly rank 2. smoothn also penalizes the slope at each end of every grid line.
-  - That extra penalty removes the affine/multilinear null space described in `docs/theory_regularizer.md`. As a result, a smoothn-style solve flattens toward the edges instead of extrapolating linearly.
-- **The exact tool is the Fast Diagonalization Method (FDM)** (Lynch, Rice & Thomas, 1964).
-  - regularizeNd's regularizer is a *Kronecker sum* of 1D operators, `Σ_k c_k² (I ⊗ … ⊗ R_k ⊗ … ⊗ I)` with `R_k = D_kᵀD_k`.
-  - So it is diagonalized exactly by the tensor product of the small dense 1D eigenbases `R_k = V_k M_k V_kᵀ`.
-  - This works on **non-uniform grids too**. Equal spacing is needed only if you want to swap the dense 1D eigenbasis for a DCT.
-- **The fidelity term `AᵀA` decides how fast the method can be:**
-  - **`AᵀA = αI`** (every grid node observed equally): one FDM application solves the system exactly and directly.
-  - **Anything else** (missing nodes, scattered data, linear/cubic interpolation): FDM is an excellent PCG preconditioner. In the probes below, 12–60 iterations were typical.
-
-## 2. Evidence (MATLAB R2026a probes, run 2026-12-03)
-
-The throwaway scripts are in the session scratchpad. Phase 0 turns them into a benchmark in the repo.
-
-**Algebra checks (n = 9):**
-
-| Check | Result |
-|---|---|
-| `‖L_N² − uuᵀ − vvᵀ − R‖` with `u = e1−e2`, `v = e(n−1)−e(n)` | `0` (exact). smoothn penalty = regularizeNd penalty + both end slopes² |
-| Off-diagonal mass of `C·L_N·Cᵀ` (C = orthonormal DCT-II) | `1e-15` (diagonal) |
-| Off-diagonal mass of `C·R·Cᵀ` | `2.2` (not diagonal) |
-
-**Class 1: every node observed once, 3D 30×40×50, one non-uniform axis, s = [0.01 0.05 0.002]**
-
-| | Time | Notes |
+| Phase | Status | Notes |
 |---|---|---|
-| `regularizeNd` (`normal`) | 4–6 s | |
-| FDM direct | 0.013 s | Agrees to 1.8e-5. Both normal-equation residuals are of the order the conditioning allows (5e-5 vs 2e-4) |
-| 3D 60×70×80: `regularizeNd` vs FDM | **195 s vs 0.014 s** | Agrees to 3e-8 |
+| 0a. Notation and math walkthrough | not started | Deliverable: `ai/fdm-walkthrough.md` |
+| 0b. Benchmark harness | not started | Built from the scripts in `ai/probes/` |
+| 1. C1 exact direct solver | not started | |
+| 2. PCG + FDM preconditioner (C2, C4) | not started | |
+| 3. Small-smoothness robustness and defaults | not started | |
+| 4. Docs and example | not started | |
 
-**PCG with an FDM preconditioner `M = αI + Σ c_k² R_k`**
+Learning FDM itself runs separately, in its own sessions, from `ai/learn-path.md`. That work is not a phase of this plan. Phase 0a is the regularizeNd-specific part of it.
 
-`α` is the mean row-sum of `AᵀA`. The grid is 3D 40×50×60 (120k nodes), linear interpolation unless stated otherwise.
+**To resume in a new session:**
+1. Read §0, §1 and §2 of this file.
+2. Read the newest `ai/responseN.md`, if one is newer than the last round in §1. Those files hold the user's inline reactions.
+3. Work on the first phase in the table that isn't done. Update the table and §1 before ending the session.
 
-| Case | s | `regularizeNd` | PCG+FDM iterations / time | Rel. diff |
-|---|---|---|---|---|
-| 50 % of nodes missing + large hole | 1e-2 | 14.6 s | 13 / 0.23 s | 9e-12 |
-| 60k scattered | 1e-2 | 10.9 s | 12 / 0.26 s | 2e-12 |
-| 60k scattered, **cubic** | 1e-2 | 64.6 s | 12 / 2.9 s | 2e-12 |
-| 6k scattered (sparse data) | 1e-2 | 10.2 s | 16 / 0.18 s | 8e-12 |
-| missing + hole / 60k / 6k | 1e-3 | ~11–15 s | 52 / 23 / 57 (≤0.34 s) | ≤1e-10 |
-| missing + hole / 60k / 6k | 1e-4 | ~11–14 s | 394 / 117 / 806 (0.8–3.2 s) | ≤1e-8 |
-| all three | 1 | ~11–14 s | 6–8, flag 3 (stagnated at tol 1e-10) | 1e-9 |
-| 2D 200×300, 40 % missing + hole | 1e-2 | 0.21 s | 12 / 0.09 s (Jacobi-PCG: no progress) | 2e-10 |
+Nothing in `source/` has been changed yet.
 
-**Same PCG with a DCT-II (smoothn operator) preconditioner on uniform axes**
+## 1. Rounds and decisions log
 
-| Case | s = 1e-2 | s = 1e-4 |
-|---|---|---|
-| missing + hole | 38 iterations (FDM: 13) | 388 |
-| 6k scattered | 44 (FDM: 16) | 763 |
-| full grid | 32 (FDM: direct, 0) | 7 |
+**Round 1 (2026-12-03).** Initial investigation and prototype probes; the results are in §3. Finding: regularizeNd's regularizer is a Kronecker sum of 1D operators, so FDM solves it exactly on any rectilinear grid, including non-uniform ones.
 
-The DCT preconditioner is usable, but it costs about 3× more iterations at moderate smoothness because of the end-slope mismatch.
+**Round 2 (2026-12-05).** First round of trimming and shaping, from `ai/response1.md`:
+- **Linear extrapolation is a core property.** The multilinear null space in `docs/theory_regularizer.md` must be preserved exactly. Any method that changes the boundary behaviour is out.
+- **DCT is dropped, for focus.** Its value is low unless a single axis is long and evenly spaced, for example the 1000-point axis in a `[50 1000 70]` grid. This removes the old "DCT axes" phase, the per-axis basis policy and the DCT preconditioner. The reasoning is kept in §6 so it doesn't have to be worked out again.
+- **The Python and Julia ports are dropped from the plan.** They are not of prime importance.
+- **Phase 0a added:** a walkthrough of the notation and the math, done with the user.
+- **FDM learning path** split out to `ai/learn-path.md`, to run in separate sessions.
+- **Probe scripts** copied from the session scratchpad to `ai/probes/` so they survive between sessions.
 
-**Takeaways**
+## 2. The idea in one screen
 
-1. The payoff is large in 3D and above, where sparse Cholesky fill dominates. It is modest in small 2D problems and none in 1D, where the system is already banded and O(n).
-2. The iteration count grows as smoothness decreases (about 10× from s = 1e-2 to 1e-4). This is the main risk; see §7.
-3. The answers match the current solvers to within the problem's conditioning.
-
-## 3. The mathematics to implement
-
-regularizeNd solves `min ‖Az − y‖² + Σ_k ‖L_k z‖²` with `L_k = c_k · (I ⊗ … ⊗ D_k ⊗ … ⊗ I)`, where:
-- `D_k` is the (n_k−2)×n_k interior-only second-difference matrix built in `secondDerivativeWeights` (`source/regularizeNdMatrices.m:499`);
-- `c_k = s_k · sqrt(m / nEq_k) · (xmax_k − xmin_k)²`, as in `regularizeNdMatrices.m:435-445`;
-- `m` is the number of scattered points.
-
-The normal equations are:
+regularizeNd solves the normal equations
 
 ```
-K z = Aᵀy,   K = AᵀA + R,   R = Σ_k c_k² (I ⊗ … ⊗ R_k ⊗ … ⊗ I),   R_k = D_kᵀ D_k   (n_k × n_k, pentadiagonal)
+K z = Aᵀy,    K = AᵀA + R,    R = Σ_k c_k² · (R_k applied along axis k),    R_k = D_kᵀ D_k
 ```
 
-**FDM factors**, computed once per axis at O(n_k³), which is trivial for n_k ≤ a few thousand:
-`eig(full(R_k)) → V_k, μ_k`.
-Eigenvalue tensor: `Λ = Σ_k c_k² μ_k` (broadcast along axis k).
+- `D_k` is the (n_k−2)×n_k interior-only second-difference matrix built by `secondDerivativeWeights` (`source/regularizeNdMatrices.m:499`). It works for any spacing.
+- `c_k = s_k · sqrt(m / nEq_k) · (xmax_k − xmin_k)²` (`regularizeNdMatrices.m:435-445`). Here `m` is the number of scattered points and `nEq_k = (n_k−2)·∏_{j≠k} n_j`.
+- **"R_k applied along axis k"** is the Kronecker product of `R_k` with identities. With MATLAB's column-major `z(:)` and the first axis varying fastest, the factor for axis 1 sits on the *right*. In 2D that gives `R = c_1²·kron(I_{n2}, R_1) + c_2²·kron(R_2, I_{n1})`. Phase 0a pins this ordering down carefully.
 
-**Applying `(αI + R)⁻¹ r`:**
-1. Apply `V_kᵀ` along each axis.
-2. Divide by `α + Λ`.
-3. Apply `V_k` along each axis.
+**FDM:**
+1. Factor each 1D operator once, densely: `R_k = V_k diag(μ_k) V_kᵀ`. This is an n_k×n_k symmetric eigenproblem.
+2. Then `R = V Λ Vᵀ` with `V = ⊗ V_k` and `Λ = Σ_k c_k² μ_k`, broadcast along axis k.
+3. Applying `(αI + R)⁻¹ r` takes three steps: multiply by `V_kᵀ` along each axis, divide elementwise by `α + Λ`, then multiply by `V_k` along each axis.
+4. The cost is about `2·N·Σ n_k` flops, all of it dense matrix multiplication. There is no fill-in, and memory is O(N + Σ n_k²).
 
-The cost is `2·N·Σ n_k` flops, all BLAS-3 GEMM, with no fill and O(N + Σ n_k²) memory.
+**Problem classes (detected from A's actual weights):**
 
-**DCT variant (uniform axis only):** replace `V_k, μ_k` with DCT-II and `(2 − 2cos(πj/n_k))² / h_k⁴`. The apply cost is O(N log n_k), but it is exact only for smoothn's operator, so it is a preconditioner, never the exact solver. This is chosen per axis, because the Kronecker sum lets each axis pick its own basis independently.
+| Class | Condition | Solve |
+|---|---|---|
+| C1 | `AᵀA = αI`: every node observed with the same total weight. Any interpMethod qualifies, because the Lagrange weights at a node are a delta. | One FDM apply. Exact and direct. |
+| C2 | `AᵀA` diagonal but not constant: a subset of nodes, duplicate points, or **any `nearest` fit** | PCG with the FDM preconditioner `αI + R` |
+| C4 | General scattered linear or cubic data | PCG with the FDM preconditioner |
 
-**Problem classes (detected from `A`):**
+C3 is parked; see §6. Until then it is handled as C4.
 
-| Class | Condition | Solve | Exactness |
-|---|---|---|---|
-| C1 | `AᵀA = αI`: every node observed with the same total weight. Arises from data on all nodes with any interpMethod, since Lagrange weights at nodes are δ. | One FDM apply | Direct, exact |
-| C2 | `AᵀA` diagonal, non-constant: data on a subset of nodes, duplicates, or **any `nearest` fit**, because each row of A has a single 1 | PCG + FDM preconditioner, with `α` = mean of diag | Iterative, to tol |
-| C3 | Data on its own rectilinear grid that differs from xGrid: `A = A_d ⊗ … ⊗ A_1`, so `AᵀA = ⊗ G_k` | Matrix-free Kronecker `AᵀA` apply + PCG + FDM | Iterative |
-| C4 | General scattered linear/cubic data | PCG + FDM, sparse `AᵀA` or matrix-free `Aᵀ(A·)` | Iterative |
+## 3. Evidence (MATLAB R2026a, 2026-12-03, scripts in `ai/probes/`)
 
-C3 has no closed form: `⊗G_k + ⊕R_k` is not simultaneously diagonalizable unless `G_k ∝ I`. Its benefit is the cheap matrix-free apply.
+| Probe | Script | Result |
+|---|---|---|
+| C1, 3D 30×40×50, one non-uniform axis | `fdmProbe.m` | `regularizeNd` 4–6 s; FDM 0.013 s. They agree to 1.8e-5, which is within the conditioning of the problem: the normal-equation residuals are 5e-5 and 2e-4. |
+| C1, 3D 60×70×80 | (earlier version of `fdmProbe.m`) | **195 s vs 0.014 s**, agreeing to 3e-8 |
+| C2/C4, 3D 40×50×60, s = 1e-2 | `fdmProbe2.m` | PCG+FDM: 12–16 iterations, 0.2–2.9 s. `regularizeNd`: 10–65 s. Agreement ≤1e-11. |
+| Same, s = 1e-3 / 1e-4 / 1 | `fdmProbe3.m` | 23–57 / 117–806 / 6–8 iterations. At s = 1, PCG hits flag 3 (stagnation) with tol 1e-10. |
+| 2D 200×300, 40 % of nodes missing | `fdmProbe.m` | 12 iterations, 0.09 s vs 0.21 s. Jacobi-preconditioned PCG made no progress. |
+| DCT preconditioner (dropped) | `dctProbe.m` | About 3× the FDM iteration count at s = 1e-2 |
 
-**Bonus available in C1:** the trace of the hat matrix is `Σ α/(α+Λ)`. That gives smoothn-style GCV automatic smoothness selection almost for free.
+Takeaways:
+- The payoff is large in 3D and above, modest in small 2D problems, and nothing in 1D.
+- Iteration count rises steeply as smoothness falls. That is the main risk.
 
-## 4. Proposed design
+## 4. Phases
 
-- New internal package functions in `source/+internal/`:
-  - `fdmFactors(xGrid, smoothness, nScattered)` → `struct(V, mu, c, basis)`. `basis` is `"eig"` or `"dct"` per axis. Reuse the `c_k` and `D_k` formulas from `regularizeNdMatrices` (factor `secondDerivativeWeights` into a shared helper so there is one source of truth).
+### Phase 0a: notation and math walkthrough (with the user)
+
+Deliverable: `ai/fdm-walkthrough.md`, written interactively. Every identity in it is checked numerically by a small MATLAB snippet, kept in `ai/probes/walkthrough/`. The walkthrough covers:
+
+1. **Conventions.** `vec`, `z(:)`, ndgrid layout and linear indexing. Why the axis-1 factor is the rightmost Kronecker factor. Map `subscript2index` in `regularizeNdMatrices.m` onto this.
+2. **Kronecker algebra.** The definition, the mixed-product rule, `(B ⊗ A)·vec(X) = vec(A X Bᵀ)`, and the transpose and inverse rules. The *mode-k product* `X ×_k M` as the N-D generalization, which is how FDM is actually applied.
+3. **regularizeNd's matrices in this notation.**
+   - Show `Lreg{k} = c_k · (I ⊗ … ⊗ D_k ⊗ … ⊗ I)` row for row against the code.
+   - Derive `c_k` and say what each factor (s, sqrt(m/nEq), axis length²) is for.
+   - Write out `D_k` for non-uniform spacing.
+4. **Kronecker sum.** `R = ⊕_k c_k² R_k`. Why its eigenvectors are tensor products and its eigenvalues are sums. The null space of `R_k` is {1, x}, so the null space of R is multilinear; tie this to `docs/theory_regularizer.md`.
+5. **FDM derivation.** The C1 solve, the cost count, and why the stride reordering in `regularizeNd.m` stops mattering.
+6. **Why FDM fails to be exact once `AᵀA ≠ αI`, and why it is still a good preconditioner.** Spectral equivalence, in rough terms. This sets up Phase 2.
+7. **A worked 2D example** small enough to print (for example 4×3) with every matrix shown.
+
+Done when the user can derive the C1 solve on paper and every identity has a passing check.
+
+### Phase 0b: benchmark harness (no API change)
+
+- Turn `ai/probes/` into `test/benchmarks/benchmarkFdm.m`, covering:
+  - C1/C2/C4 × 2D/3D/4D × linear/cubic/nearest × s ∈ {1, 1e-2, 1e-3, 1e-4} × uniform/non-uniform grids, with a long-axis case such as `[50 1000 70]`.
+- Record time, iterations and the backward error `‖Kz − b‖ / (‖K‖‖z‖ + ‖b‖)`.
+- Done when there is a results table in `ai/` (moved to `docs/` in Phase 4), a default PCG tolerance that avoids the flag-3 stagnation, and a measured memory/time limit for the dense `V_k`.
+
+### Phase 1: C1 exact direct solver
+
+- New in `source/+internal/`:
+  - `fdmFactors(xGrid, smoothness, nScattered)` returns `struct(V, mu, c)`.
   - `fdmApply(F, alpha, r)` applies `(αI + R)⁻¹` to an N-D array.
-  - `classifyFidelity(A, nGrid, tol)` returns `"C1" | "C2" | "C4"` and `alpha`. It is tolerant of round-off: weights within ~1e3·eps of 0/1 count as node-coincident, because `histcounts` + `cellFraction` gives ~1e-16 off-node weights.
-  - `regularizerApply(F, z)` gives a matrix-free `R·z` (three-point stencils along each axis), so `LᵀL` never has to be formed.
-- `regularizeNd.m`:
-  - Add the solver option `"fdm"`: C1 → direct, otherwise PCG with the FDM preconditioner.
-  - Reuse `maxIterations`, `solverTolerance` and `internal.handleIterativeSolverExitFlag`.
-  - Leave the default as `"normal"` until Phase 4 decides on `"auto"`.
-  - Keep the stride reordering harmless; FDM does not need it.
-- Axis basis policy: `"eig"` when `n_k ≤ nEigMax`, otherwise `"dct"` when the axis is uniform to a relative tolerance, otherwise `"eig"` with a memory warning. Start with `nEigMax` ≈ 4000, which is 128 MB per axis; tune it in Phase 0.
-- Edge cases to handle explicitly:
-  - `smoothness(k) = 0`: `c_k = 0` and that axis contributes nothing. C1 stays PD because `α > 0`.
-  - C2 with empty regions and `smoothness = 0` is singular today too; keep the existing behaviour and warning.
-  - 1D input: route to the existing banded path, because there is no gain.
-  - Hooks: keep `internal.getRegularizeNdHooks` able to inject the solver for tests.
-
-## 5. Phases
-
-**Phase 0: benchmark harness (no API change)**
-- Add `test/benchmarks/benchmarkSpectral.m`, covering C1/C2/C4 × 2D/3D/4D × linear/cubic/nearest × s ∈ {1, 1e-2, 1e-3, 1e-4} × uniform/non-uniform. Record time, iterations and backward error `‖Kz − b‖ / (‖K‖‖z‖ + ‖b‖)`.
-- Done when there is a table matching §2 checked in under `docs/`, plus a chosen `nEigMax` and default PCG tolerance. The PCG tolerance must avoid the flag-3 stagnation seen at s = 1 with tol 1e-10.
-
-**Phase 1: C1 exact direct solver**
-- Implement `fdmFactors`, `fdmApply`, `classifyFidelity`, the shared `D_k` helper and `solver="fdm"` for C1.
+  - `classifyFidelity(A, nGrid, tol)` returns the class and `α`.
+  - A shared second-difference helper, so `regularizeNdMatrices` and FDM use one source of truth. The outputs of `regularizeNdMatrices` do not change.
+- `regularizeNd.m` gets the solver option `"fdm"`. This phase implements C1; C2 and C4 temporarily fall back to `"normal"` with a clear message.
 - Tests in a new `test/TestRegularizeNdFdm.m`:
-  - Equality with `"\"` within a backward-error bound on 2D, 3D and 4D, with uniform and non-uniform grids, all interpMethods, vector smoothness and a zero-smoothness axis.
-  - The multilinear null space is preserved, so a trilinear input is reproduced to round-off.
-  - Classification is robust to near-node round-off.
+  - Backward-error agreement with `"\"` in 2D, 3D and 4D, on uniform and non-uniform grids, for all interpMethods, with vector smoothness and with a zero-smoothness axis.
+  - A trilinear input is reproduced to round-off.
+  - Classification is robust to round-off near nodes.
 
-**Phase 2: PCG + FDM for C2/C4**
-- Matrix-free `K` apply: `Aᵀ(A z) + regularizerApply`, with sparse `AᵀA` kept as an option, whichever wins in Phase 0.
-- Choose `α`: mean diag vs mean row-sum vs median. Benchmark this, since iteration counts are sensitive to it.
-- Tests: agreement with `"normal"` on missing-node, nearest and scattered linear/cubic cases; exit-flag handling; and the `maxIterations`/`solverTolerance` semantics already documented in `regularizeNd.m`.
+### Phase 2: PCG + FDM for C2 and C4
 
-**Phase 3: DCT axes and scaling**
-- Per-axis DCT basis for large uniform axes, using `dct`/`idct` along dimensions, or the bundled-style `dctn` approach from smoothn if the Signal Processing Toolbox dependency is a concern. Check the toolbox dependency: `dct` comes from the Signal Processing Toolbox, but MATLAB's core `fft` can implement DCT-II directly.
-- Large-N tests: 3D at ~10⁷ nodes, and 4D.
+- PCG on `K` with `fdmApply` as the preconditioner.
+- A matrix-free `K` apply, `Aᵀ(A z) + R z`, compared against assembled sparse `K`.
+- Choose `α` by benchmarking mean diagonal, mean row-sum and median.
+- Reuse `maxIterations`, `solverTolerance` and `internal.handleIterativeSolverExitFlag`. Keep `internal.getRegularizeNdHooks` able to inject the solver.
+- Tests: agreement with `"normal"` on missing-node, nearest and scattered linear/cubic data; exit-flag paths.
 
-**Phase 4: small-smoothness robustness and defaults**
-- Attack the growth in iteration count as s → 0, in order of expected value:
-  1. A better scalar `α`, or a two-level preconditioner with spatially varying `α`: diagonal scaling `W^{1/2}` around FDM.
-  2. Deflation of low modes.
-  3. Using FDM as the smoother/coarse solver in multigrid.
-- Decide whether to add `solver="auto"`: pick `fdm` for nDimensions ≥ 3, or when the predicted Cholesky fill exceeds a threshold.
-- Optional: GCV auto-smoothness for C1 (a new name-value option; it must not change existing signatures).
+### Phase 3: small-smoothness robustness and defaults
 
-**Phase 5: docs and ports**
-- Add a "Spectral structure" section to `docs/theory_regularizer.md`: the Kronecker sum, the rank-2 relation to smoothn's DCT operator, and why FFT/DST are not exact.
-- Update the `solver` help text in `regularizeNd.m`.
-- Add an example `Examples/a09_example_fdm_solver.m`.
-- Port to `ports/python` (`numpy.linalg.eigh`, `scipy.fft.dctn`, `scipy.sparse.linalg.cg`) and `ports/julia`. The VBA port is out of scope.
+- Reduce the iteration growth as s → 0. Candidates, in order of expected value:
+  1. A better `α`, or diagonal scaling `W^{1/2}` around FDM.
+  2. Deflating the low modes.
+  3. FDM as the smoother or coarse solver in multigrid.
+- Decide on `solver="auto"`: `fdm` when nDimensions ≥ 3, or when predicted Cholesky fill is large. The default stays `"normal"` until the benchmarks justify a change.
 
-**Later:** use FDM as a preconditioner inside `lsqConstrained` for constrained fits, which have the same `K` plus constraints.
+### Phase 4: docs and example
 
-## 6. Files touched (expected)
+- Add a "Spectral structure" section to `docs/theory_regularizer.md`, condensed from the Phase 0a walkthrough.
+- Update the `solver` help in `regularizeNd.m`.
+- Add `Examples/a09_example_fdm_solver.m`.
 
-- New: `source/+internal/fdmFactors.m`, `fdmApply.m`, `classifyFidelity.m`, `regularizerApply.m`, a shared second-difference helper, `test/TestRegularizeNdFdm.m`, `test/benchmarks/benchmarkSpectral.m`, the example and the docs page.
-- Modified: `source/regularizeNd.m` (solver option and dispatch), `source/regularizeNdMatrices.m` (use the shared helper only; outputs unchanged), `docs/theory_regularizer.md`, `CHANGELOG.md` via the release flow.
+## 5. Edge cases to carry through every phase
 
-## 7. Risks and open questions
+- `smoothness(k) = 0`: then `c_k = 0`. C1 stays positive definite because `α > 0`.
+- C2 with empty regions and zero smoothness is singular today as well. Keep the existing behaviour.
+- 1D input goes to the existing banded path, because FDM brings no gain there.
+- Very long axes: the dense `V_k` is n_k² doubles, so a 4000-point axis needs 128 MB. Above the limit measured in Phase 0b, fall back to `"normal"` with a warning. The DCT fallback is out of scope.
+- Conditioning: compare against the existing solvers by backward error, never by elementwise relative difference.
+- Classification must look at A's weights, not at the input coordinates.
 
-1. **Small smoothness (≤1e-4):** PCG iterations reach the hundreds. It was still faster than `normal` in 3D, but not guaranteed to be in 2D. Phase 4 addresses this. Until then, `"fdm"` stays opt-in.
-2. **Conditioning:** with tiny `s`, or very uneven non-uniform spacing, `c_k² μ_k` spans many decades. Agreement with existing solvers is only meaningful as backward error, not as elementwise relative difference; see the 1.8e-5 C1 case.
-3. **Memory of dense `V_k`** for very long axes: covered by the DCT fallback, but only on uniform axes.
-4. **Classification tolerance:** a scattered set that happens to land within round-off of nodes should take C1/C2. A set slightly off-node must not, or the fidelity is silently wrong. Classification must examine A's actual weights, not the input coordinates.
-5. **Should regularizeNd offer a smoothn-compatible "Neumann" regularizer mode** (exact DCT solve, O(N log N))? It changes results at boundaries, so it would be a separate, clearly named option, not a solver. Recommendation: not now.
+## 6. Parked (deliberately out of scope; revisit only with a reason)
+
+- **DCT, DST and FFT (r2r) bases.**
+  - FFTW offers 8 real-to-real kinds: DCT-I–IV and DST-I–IV, i.e. even/odd reflections about a node or a midpoint at each end. Each one diagonalizes a second-difference matrix with particular boundary rows, and that matrix has at most a 1-D null space (the constants). `R_k = D_kᵀD_k` has a 2-D null space, {1, x}, so no single kind diagonalizes it exactly.
+  - Checked in Round 1: `L_N² − R_k` has rank 2 (it equals `uuᵀ + vvᵀ`, the two end slopes). `D_k D_kᵀ` equals the Dirichlet Laplacian squared plus `e₁e₁ᵀ + e_m e_mᵀ`.
+  - So every r2r route needs a rank-2-per-axis correction. In N-D that correction grows to rank 2N/n_k.
+  - It is worth revisiting only for one long uniform axis, where the O(n_k²) memory of the dense `V_k` hurts.
+- **Chebyshev and other non-uniform grids.** FDM already handles any rectilinear xGrid, so these need nothing special here. Chebyshev collocation is where FDM is used most in the literature; see `ai/learn-path.md`.
+- **C3: data on a separate rectilinear grid.** Here `A = ⊗A_k`, so `AᵀA = ⊗G_k`. This is not simultaneously diagonalizable with the Kronecker sum, but it allows a cheap matrix-free apply (Eilers–Currie–Durbán array arithmetic).
+- **GCV automatic smoothness for C1.** `trace(H) = Σ α/(α+Λ)` is almost free.
+- **FDM as a preconditioner inside `lsqConstrained`.**
+- **Python and Julia ports.**
