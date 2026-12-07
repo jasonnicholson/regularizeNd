@@ -266,6 +266,7 @@ Back every claim in the following list with a small experiment, then turn the re
 |---|---|---|---|
 | 2026-12-05 | A1 (partial, voice only) | Solid: vec / column-major; linear-index strides in 2D and 3D; size of A⊗B. Built (I⊗A)vec X = vec(AX), (B⊗I)vec X = vec(XBᵀ) and so (B⊗A)vec X = vec(AXBᵀ) verbally, but not yet independently. Gaps below. | Finish A1 at the desk: re-derive the identities on paper, then mixed-product rule, Kronecker sum, mode-k products. |
 | 2026-12-05 | A1 (partial, desk, notebook) | Derived on paper: (I⊗A)vec X = vec(AX); (B⊗I)vec X = vec(XBᵀ); (B⊗I)(I⊗A) = (I⊗A)(B⊗I) = B⊗A, hence (B⊗A)vec X = vec(AXBᵀ). Gaps: B vs Bᵀ index slip; explanation of why axis operators commute. | Review identities 1–2 and the "which axis" picture; then Exercise 4 (mixed-product rule + MATLAB check). |
+| 2026-12-05 | A1 (review, desk, evening) | Unaided: identities 1 and 2 formulas, (B⊗A)vec X = vec(AXBᵀ), sentence for A (axis 1, columns). Using "column j of Bᵀ = row j of B" got column 2 of Bᵀ right first try. Gaps: B vs Bᵀ again (4th time); the row-wise sentence for B not yet produced. | Finish the row-1 check of X·Bᵀ and sentence 2; then Exercise 4. |
 
 ### Session notes, 2026-12-05 (A1, voice, on a walk)
 
@@ -329,5 +330,25 @@ Fixed sizes all session: A 3×3, B 2×2, X 3×2 (columns x₁, x₂).
 - Ask for the closed form explicitly; ask the learner to restate the "why" in their own words, since that's where errors show.
 
 **Next time (learner's request):** start with a review of identities 1 and 2 and the "which factor acts on which axis" picture, learner reproducing them unaided. Then Exercise 4, then Kronecker sum and its eigenstructure → why axis 1 is the rightmost factor in N-D → mode-k products. `ai/fdm-walkthrough.md` not started yet; begin it once A1 is closed.
+
+### Session notes, 2026-12-05 evening (A1 review, at the desk)
+
+**Unaided (no notes)**
+- Identity 1 `(I⊗A)vec X = vec(AX)`, identity 2 `(B⊗I)vec X = vec(XBᵀ)`, and `(B⊗A)vec X = vec(AXBᵀ)`: all three formulas correct.
+- Sentence 1, in own words: "A replaces each column of X with A times that column. Different columns never mix. So A acts along axis 1." Correct; keep it.
+- Commute reason, non-circular: "kron products that operate on different axes commute." Acceptable; the full version adds that A mixes only over i and B only over j.
+- After being given the rule **column j of Bᵀ = row j of B, stood upright**, got column 2 of Bᵀ = `[b₂₁; b₂₂]` and column 2 of XBᵀ = `b₂₁x₁ + b₂₂x₂` right first try, and checked it against the bottom block row of B⊗I.
+
+**Gaps and slips, ranked**
+1. (A1) B vs Bᵀ: in the review, wrote column 1 of Bᵀ as `[b₁₁; b₂₁]` (B's column) while writing the correct product column `b₁₁x₁ + b₁₂x₂`. Fourth time today. The "column j of Bᵀ = row j of B" rule fixed it when used; it needs to become a habit.
+2. (A1) Sentence for B not yet in own words. Wrote "B replaces each column of X ... with columns of B. Different rows never mix." Wrong object (column vs row) and wrong action. Target: *B replaces each row r of X with r·Bᵀ. Different rows never mix. So B acts along axis 2.* The tool: row i of X·M = (row i of X)·M.
+3. (A1) First answers to "what does A/B do" were bare labels ("operates along axis 1"). Prompt for what physically happens to X.
+
+**Left open, mid-exercise:** with `X = [x₁₁ x₁₂; x₂₁ x₂₂; x₃₁ x₃₂]`:
+1. compute row 1 of X times Bᵀ (two entries);
+2. check its first entry against the top entry of column 1 of XBᵀ, `b₁₁x₁₁ + b₁₂x₁₂`;
+3. write sentence 2 in own words (fill-in-the-blank form).
+
+**Next time:** finish the three steps above, then Exercise 4 (mixed-product rule in one line each way; MATLAB check with X 3×4, predicting sizes first; then `kron(A,B)` and why it fails). Then Kronecker sum and its eigenstructure → why axis 1 is the rightmost factor in N-D → mode-k products.
 
 Citations are given from memory. Check volume and page details before quoting them anywhere public.
